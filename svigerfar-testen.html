@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Svigerfar-testen — Andel Energi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:   #1B2E4B;
+      --blue-m: #2A4570;
+      --blue-lt:#E8EEF7;
+      --accent: #4A90D9;
+      --green:  #2ECC9A;
+      --white:  #FFFFFF;
+      --gray-1: #F4F6FA;
+      --gray-2: #E2E8F0;
+      --gray-3: #94A3B8;
+      --text:   #1A202C;
+      --text-lt:#64748B;
+      --wrong:  #FEE2E2;
+      --right:  #D1FAE5;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--gray-1);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--blue);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .nav-back:hover { color: white; }
+    .nav-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+    .nav-logo {
+      width: 26px; height: 26px;
+      background: var(--green);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo svg { width: 14px; }
+
+    /* WRAPPER */
+    .wrapper {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* LANDING */
+    .landing-eyebrow {
+      display: inline-block;
+      background: var(--blue-lt);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .landing-title {
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .landing-sub {
+      font-size: 17px;
+      color: var(--text-lt);
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+    .landing-scene {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 32px;
+      border-left: 4px solid var(--blue);
+    }
+    .landing-scene p {
+      font-size: 15px;
+      color: var(--text-lt);
+      line-height: 1.7;
+      font-style: italic;
+    }
+    .landing-scene strong { color: var(--blue); font-style: normal; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-primary:hover { background: var(--blue-m); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .landing-meta {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--gray-3);
+    }
+
+    /* PROGRESS BAR */
+    .progress-wrap {
+      margin-bottom: 32px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-lt);
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--gray-2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* QUESTION */
+    .q-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-lt);
+      margin-bottom: 12px;
+    }
+    .q-text {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      margin-bottom: 28px;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .option {
+      background: var(--white);
+      border: 2px solid var(--gray-2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      line-height: 1.4;
+    }
+    .option:hover { border-color: var(--blue); background: var(--blue-lt); }
+    .option.selected-correct { border-color: #10B981; background: var(--right); color: #065F46; }
+    .option.selected-wrong   { border-color: #EF4444; background: var(--wrong); color: #991B1B; }
+    .option.reveal-correct   { border-color: #10B981; background: var(--right); color: #065F46; }
+    .option.disabled { pointer-events: none; opacity: 0.5; }
+
+    .btn-dontknow {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-lt);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-dontknow:hover { color: var(--blue); }
+
+    /* FEEDBACK */
+    .feedback-box {
+      display: none;
+      background: var(--blue-lt);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      border-left: 3px solid var(--blue);
+    }
+    .feedback-box.show { display: block; }
+    .feedback-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .feedback-text {
+      font-size: 14px;
+      color: var(--blue);
+      line-height: 1.65;
+    }
+    .btn-next {
+      display: none;
+      margin-top: 16px;
+      width: 100%;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-next.show { display: block; }
+    .btn-next:hover { background: var(--blue-m); }
+
+    /* RESULT */
+    .result-header {
+      background: var(--blue);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .result-emoji { font-size: 48px; margin-bottom: 12px; }
+    .result-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .result-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+    }
+    .score-chips {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .score-chip {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .score-chip.correct { background: var(--green); }
+    .score-chip.wrong { background: rgba(255,255,255,0.15); }
+
+    .answers-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-lt);
+      margin-bottom: 16px;
+    }
+    .answer-item {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .answer-q {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .answer-correct {
+      font-size: 13px;
+      color: #065F46;
+      background: var(--right);
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .answer-explain {
+      font-size: 14px;
+      color: var(--text-lt);
+      line-height: 1.6;
+    }
+
+    .result-cta {
+      margin-top: 28px;
+      text-align: center;
+    }
+    .result-cta p {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 16px;
+      letter-spacing: -0.3px;
+    }
+    .result-cta .btn-primary { max-width: 360px; margin: 0 auto; }
+
+    .btn-restart {
+      display: block;
+      margin: 16px auto 0;
+      background: none;
+      border: none;
+      font-size: 13px;
+      color: var(--text-lt);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .wrapper { padding: 32px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-back">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Alle prototyper
+    </a>
+    <span class="nav-title">Svigerfar-testen</span>
+    <div class="nav-logo">
+      <svg viewBox="0 0 14 14" fill="none">
+        <path d="M7 1L12 11H2L7 1Z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+
+    <!-- LANDING SCREEN -->
+    <div class="screen active" id="screen-landing">
+      <div class="landing-eyebrow">Prototype A · Quiz</div>
+      <h1 class="landing-title">Er du klar til middagsbordet?</h1>
+      <p class="landing-sub">Svigerfar taler spotpriser. Kollegaen har fået varmepumpe. Naboen lader sin elbil om natten. Tag testen og find ud af om du kan følge med.</p>
+      <div class="landing-scene">
+        <p><strong>Scenen:</strong> Middagsselskabet. Svigerfar begynder at tale om dynamiske tariffer. Du nikker og siger <em>"ja, vi kigger også på det"</em> mens du tænker: "hvad fanden er en spotpris."</p>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">
+        Start testen
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 8H12M12 8L8.5 4.5M12 8L8.5 11.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <p class="landing-meta">5 spørgsmål · ca. 60 sekunder · ingen forkerte svar</p>
+    </div>
+
+    <!-- QUESTION SCREEN -->
+    <div class="screen" id="screen-question">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="q-label">Spørgsmål 1 af 5</span>
+          <span id="q-score">0 rigtige</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="q-num" id="q-num">01 / 05</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-wrap"></div>
+      <button class="btn-dontknow" id="btn-dontknow" onclick="selectDontKnow()">Ved ikke</button>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-label" id="feedback-label"></div>
+        <div class="feedback-text" id="feedback-text"></div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Næste spørgsmål →</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="screen" id="screen-result">
+      <div class="result-header">
+        <div class="result-emoji" id="result-emoji"></div>
+        <div class="result-title" id="result-title"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <div class="score-chips" id="score-chips"></div>
+      </div>
+
+      <div class="answers-title">Her er svarene</div>
+      <div id="answers-wrap"></div>
+
+      <div class="result-cta">
+        <p id="result-cta-text">Nu er du klar. Beklager, svigerfar.</p>
+        <a href="https://andelenergi.dk" target="_blank" class="btn-primary">
+          Se hvad Andel kan gøre for din regning →
+        </a>
+        <button class="btn-restart" onclick="restartQuiz()">Tag testen igen</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Hvad er en spotpris?",
+        options: [
+          "Den pris dit elselskab bestemmer én gang om året",
+          "Elprisen der ændrer sig time for time på markedet",
+          "En rabat du får hvis du skifter elselskab"
+        ],
+        correct: 1,
+        explain: "Spotprisen er markedsprisen på el — den skifter hver time. Billigst om natten og midt på dagen. Dyrest når alle tænder ovnen på samme tid."
+      },
+      {
+        text: "Hvornår er strøm typisk billigst?",
+        options: [
+          "Om morgenen når folk vågner",
+          "Om aftenen når alle er hjemme",
+          "Om natten og midt på dagen"
+        ],
+        correct: 2,
+        explain: "Om natten sover folk og bruger mindre strøm. Midt på dagen producerer solceller meget. Begge dele presser prisen ned."
+      },
+      {
+        text: "Hvad koster det at lade en elbil?",
+        options: [
+          "Det samme uanset hvornår man lader",
+          "Mere om morgenen end om aftenen",
+          "Markant mere om eftermiddagen end om natten"
+        ],
+        correct: 2,
+        explain: "En elbilejer der lader dagligt kan spare 3.000–5.000 kr. om året bare ved at flytte ladningen til om natten."
+      },
+      {
+        text: "Hvad gør et hjemmebatteri?",
+        options: [
+          "Det producerer sin egen strøm fra luften",
+          "Det lagrer billig strøm og bruger den når strøm er dyr",
+          "Det reducerer automatisk dit forbrug om natten"
+        ],
+        correct: 1,
+        explain: "Et batteri er som at tanke bilen når benzinen er billigst — og bruge den lagrede tank når det er dyrt."
+      },
+      {
+        text: "Hvad betød elafgiftsfaldet i 2026?",
+        options: [
+          "Strøm blev 10% billigere",
+          "Strøm blev op til 30% billigere for mange husstande",
+          "Kun varmepumpeejere mærkede en forskel"
+        ],
+        correct: 1,
+        explain: "Elafgiften faldt fra 90 øre til 1 øre per kWh fra januar 2026. En børnefamilie kan spare op mod 4.000 kr. om året uden at ændre en eneste vane."
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answers = []; // {correct: bool}
+
+    function startQuiz() {
+      currentQ = 0; score = 0; answers = [];
+      showScreen('screen-question');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQ];
+      const total = questions.length;
+
+      document.getElementById('q-label').textContent = `Spørgsmål ${currentQ + 1} af ${total}`;
+      document.getElementById('q-score').textContent = `${score} ${score === 1 ? 'rigtig' : 'rigtige'}`;
+      document.getElementById('q-num').textContent = `${String(currentQ+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+      document.getElementById('progress-fill').style.width = `${(currentQ / total) * 100}%`;
+      document.getElementById('q-text').textContent = q.text;
+
+      const wrap = document.getElementById('options-wrap');
+      wrap.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i);
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById('btn-dontknow').style.display = 'block';
+      document.getElementById('feedback-box').classList.remove('show');
+      document.getElementById('btn-next').classList.remove('show');
+      document.getElementById('btn-next').textContent = currentQ < questions.length - 1 ? 'Næste spørgsmål →' : 'Se resultatet →';
+    }
+
+    function selectAnswer(idx) {
+      const q = questions[currentQ];
+      const opts = document.querySelectorAll('.option');
+      opts.forEach(o => o.classList.add('disabled'));
+      document.getElementById('btn-dontknow').style.display = 'none';
+
+      const isCorrect = idx === q.correct;
+      if (isCorrect) {
+        opts[idx].classList.add('selected-correct');
+        score++;
+      } else {
+        opts[idx].classList.add('selected-wrong');
+        opts[q.correct].classList.add('reveal-correct');
+      }
+      answers.push({ correct: isCorrect });
+      showFeedback(isCorrect, q.explain);
+    }
+
+    function selectDontKnow() {
+      const q = questions[currentQ];
+      const opts = document.querySelectorAll('.option');
+      opts.forEach(o => o.classList.add('disabled'));
+      document.getElementById('btn-dontknow').style.display = 'none';
+      opts[q.correct].classList.add('reveal-correct');
+      answers.push({ correct: false });
+      showFeedback(false, q.explain);
+    }
+
+    function showFeedback(isCorrect, explain) {
+      const box = document.getElementById('feedback-box');
+      document.getElementById('feedback-label').textContent = isCorrect ? '✓ Rigtigt' : 'Det rigtige svar';
+      document.getElementById('feedback-text').textContent = explain;
+      box.classList.add('show');
+      document.getElementById('btn-next').classList.add('show');
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      if (currentQ >= questions.length) {
+        showResult();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function showResult() {
+      showScreen('screen-result');
+
+      // Emoji + message
+      let emoji, title, sub;
+      if (score <= 1) {
+        emoji = '😅'; title = 'Du er i godt selskab.';
+        sub = 'De fleste danskere nikker og håber på det bedste. Nu ved du lidt mere.';
+      } else if (score <= 3) {
+        emoji = '🙂'; title = 'Du ved mere end du tror.';
+        sub = 'Et par huller — det lukker vi her. Du er tættere på middagsbordet end du troede.';
+      } else {
+        emoji = '😎'; title = 'Svigerfar bør være nervøs.';
+        sub = 'Du ved faktisk hvad du taler om. Andel kan hjælpe dig med resten.';
+      }
+      document.getElementById('result-emoji').textContent = emoji;
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-sub').textContent = sub;
+
+      // Score chips
+      const chips = document.getElementById('score-chips');
+      chips.innerHTML = '';
+      answers.forEach(a => {
+        const c = document.createElement('div');
+        c.className = `score-chip ${a.correct ? 'correct' : 'wrong'}`;
+        c.textContent = a.correct ? '✓' : '×';
+        chips.appendChild(c);
+      });
+
+      // Answers recap
+      const wrap = document.getElementById('answers-wrap');
+      wrap.innerHTML = '';
+      questions.forEach((q, i) => {
+        const item = document.createElement('div');
+        item.className = 'answer-item';
+        item.innerHTML = `
+          <div class="answer-q">${q.text}</div>
+          <div class="answer-correct">✓ ${q.options[q.correct]}</div>
+          <div class="answer-explain">${q.explain}</div>
+        `;
+        wrap.appendChild(item);
+      });
+
+      document.getElementById('result-cta-text').textContent =
+        score >= 4 ? 'Nu er du mere end klar. Beklager, svigerfar.' : 'Nu er du klar. Beklager, svigerfar.';
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>

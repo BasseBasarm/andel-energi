@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tal med din elregning — Andel Energi</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:   #1B2E4B;
+      --blue-m: #2A4570;
+      --blue-lt:#E8EEF7;
+      --green:  #2ECC9A;
+      --white:  #FFFFFF;
+      --gray-1: #F4F6FA;
+      --gray-2: #E2E8F0;
+      --gray-3: #94A3B8;
+      --text:   #1A202C;
+      --text-lt:#64748B;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--gray-1);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    nav {
+      background: var(--blue);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .nav-back {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px;
+    }
+    .nav-back:hover { color: white; }
+    .nav-title { font-size: 14px; font-weight: 600; color: white; }
+    .nav-logo {
+      width: 26px; height: 26px; background: var(--green);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo svg { width: 14px; }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 32px 20px 24px;
+      gap: 20px;
+    }
+
+    /* LANDING */
+    #screen-landing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 48px 0;
+    }
+    .landing-eyebrow {
+      background: var(--blue-lt); color: var(--blue);
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; padding: 4px 12px;
+      border-radius: 20px; margin-bottom: 20px;
+      display: inline-block;
+    }
+    .landing-title {
+      font-size: clamp(26px, 6vw, 40px); font-weight: 800;
+      color: var(--blue); letter-spacing: -1px; line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .landing-sub {
+      font-size: 16px; color: var(--text-lt); line-height: 1.65;
+      max-width: 460px; margin-bottom: 36px;
+    }
+    .upload-zone {
+      width: 100%; max-width: 400px;
+      border: 2px dashed var(--gray-2);
+      border-radius: 16px;
+      padding: 36px 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .upload-zone:hover { border-color: var(--blue); background: var(--blue-lt); }
+    .upload-zone.dragover { border-color: var(--blue); background: var(--blue-lt); transform: scale(1.01); }
+    .upload-icon { font-size: 36px; margin-bottom: 12px; }
+    .upload-title { font-size: 15px; font-weight: 600; color: var(--blue); margin-bottom: 4px; }
+    .upload-sub { font-size: 13px; color: var(--gray-3); }
+    #file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .demo-link {
+      font-size: 14px; color: var(--text-lt);
+      cursor: pointer; text-decoration: underline;
+      text-underline-offset: 3px; background: none; border: none;
+    }
+    .demo-link:hover { color: var(--blue); }
+
+    /* LOADING */
+    #screen-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 0;
+      text-align: center;
+    }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 3px solid var(--gray-2);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 15px; color: var(--text-lt); }
+
+    /* ERROR */
+    #screen-error {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 0;
+      text-align: center;
+    }
+    .error-icon { font-size: 40px; margin-bottom: 16px; }
+    .error-title { font-size: 18px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+    .error-sub { font-size: 14px; color: var(--text-lt); margin-bottom: 24px; line-height: 1.6; }
+    .btn-retry {
+      background: var(--blue); color: white; border: none;
+      border-radius: 10px; padding: 12px 24px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    /* BILL CARD */
+    .bill-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .bill-header {
+      background: var(--blue);
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bill-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase; color: rgba(255,255,255,0.5);
+      margin-bottom: 4px;
+    }
+    .bill-total {
+      font-size: 32px; font-weight: 800; color: white;
+      letter-spacing: -1px;
+    }
+    .bill-period {
+      font-size: 13px; color: rgba(255,255,255,0.6);
+      margin-top: 4px;
+    }
+    .bill-kwh {
+      background: var(--green);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+      align-self: center;
+    }
+    .bill-rows { padding: 0 24px; }
+    .bill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-2);
+      gap: 12px;
+    }
+    .bill-row:last-child { border-bottom: none; }
+    .bill-row-left { display: flex; align-items: center; gap: 10px; }
+    .bill-row-icon {
+      width: 32px; height: 32px;
+      background: var(--blue-lt);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .bill-row-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .bill-row-sub { font-size: 12px; color: var(--text-lt); margin-top: 1px; }
+    .bill-row-amount { font-size: 15px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+    .bill-flags { padding: 12px 24px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .flag {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; padding: 6px 10px;
+      border-radius: 8px; line-height: 1.4;
+    }
+    .flag.yellow { background: #FFFBEB; color: #92400E; }
+    .flag.green  { background: #ECFDF5; color: #065F46; }
+    .flag.blue   { background: var(--blue-lt); color: var(--blue); }
+
+    /* CHAT */
+    .chat-section {
+      background: var(--white);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-2);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-avatar {
+      width: 32px; height: 32px; background: var(--blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .chat-header-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .chat-header-sub { font-size: 12px; color: var(--text-lt); }
+    .chat-messages {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 80px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .msg.andel {
+      background: var(--blue-lt);
+      color: var(--blue);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      background: var(--blue);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chips-row {
+      padding: 0 20px 12px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .chip {
+      background: var(--gray-1);
+      border: 1px solid var(--gray-2);
+      color: var(--blue);
+      font-size: 13px; font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .chip:hover { background: var(--blue-lt); border-color: var(--blue); }
+    .chat-input-row {
+      padding: 12px 16px;
+      border-top: 1px solid var(--gray-2);
+      display: flex; gap: 10px; align-items: center;
+    }
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--gray-2);
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      transition: border 0.15s;
+    }
+    .chat-input:focus { border-color: var(--blue); }
+    .chat-send {
+      width: 40px; height: 40px;
+      background: var(--blue);
+      border: none; border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .chat-send:hover { background: var(--blue-m); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 480px) {
+      .main { padding: 20px 12px 20px; }
+      .bill-header { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-back">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Alle prototyper
+    </a>
+    <span class="nav-title">Tal med din elregning</span>
+    <div class="nav-logo">
+      <svg viewBox="0 0 14 14" fill="none">
+        <path d="M7 1L12 11H2L7 1Z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- LANDING -->
+    <div id="screen-landing">
+      <div class="landing-eyebrow">Prototype B · Chat</div>
+      <h1 class="landing-title">Tal med din elregning</h1>
+      <p class="landing-sub">Upload din regning og stil de spørgsmål du aldrig har turdet google.</p>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept=".pdf" />
+        <div class="upload-icon">📄</div>
+        <div class="upload-title">Upload din regning (PDF)</div>
+        <div class="upload-sub">Klik for at vælge fil, eller træk den hertil</div>
+      </div>
+      <button class="demo-link" onclick="loadDemo()">Prøv med et eksempel →</button>
+    </div>
+
+    <!-- LOADING -->
+    <div id="screen-loading" style="display:none; flex-direction:column; align-items:center; justify-content:center; padding:80px 0; text-align:center;">
+      <div class="spinner"></div>
+      <div class="loading-text">Læser din regning...</div>
+    </div>
+
+    <!-- ERROR -->
+    <div id="screen-error" style="display:none; flex-direction:column; align-items:center; padding:60px 0; text-align:center;">
+      <div class="error-icon">😕</div>
+      <div class="error-title">Kunne ikke læse regningen</div>
+      <div class="error-sub">Det lykkedes ikke at finde regningsdata i den uploadede fil. Prøv med et eksempel i stedet, eller upload en regning fra Andel Energi.</div>
+      <button class="btn-retry" onclick="resetToLanding()">Prøv igen</button>
+      <button class="demo-link" style="margin-top:12px" onclick="loadDemo()">Prøv med eksempel-regning →</button>
+    </div>
+
+    <!-- BILL + CHAT -->
+    <div id="screen-chat" class="hidden">
+      <div class="bill-card">
+        <div class="bill-header">
+          <div>
+            <div class="bill-label">Din elregning</div>
+            <div class="bill-total" id="bill-total">—</div>
+            <div class="bill-period" id="bill-period">—</div>
+          </div>
+          <div class="bill-kwh" id="bill-kwh">— kWh</div>
+        </div>
+        <div class="bill-rows" id="bill-rows"></div>
+        <div class="bill-flags" id="bill-flags"></div>
+      </div>
+
+      <div class="chat-section">
+        <div class="chat-header">
+          <div class="chat-avatar">AE</div>
+          <div>
+            <div class="chat-header-name">Din regning forklaret</div>
+            <div class="chat-header-sub">Stil det spørgsmål du aldrig har turdet google</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg andel">Hej! Jeg har læst din regning. Hvad vil du gerne forstå bedre?</div>
+        </div>
+        <div class="chips-row" id="chips-row">
+          <div class="chip" onclick="sendChip('Hvad betaler jeg egentlig for?')">Hvad betaler jeg egentlig for?</div>
+          <div class="chip" onclick="sendChip('Er min pris høj eller lav?')">Er min pris høj eller lav?</div>
+          <div class="chip" onclick="sendChip('Hvad er transport?')">Hvad er transport?</div>
+          <div class="chip" onclick="sendChip('Kunne jeg have sparet noget?')">Kunne jeg have sparet noget?</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" type="text" placeholder="Stil dit eget spørgsmål..." onkeydown="if(event.key==='Enter') sendMessage()"/>
+          <button class="chat-send" onclick="sendMessage()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Current bill data (populated from PDF or demo)
+    let bill = {};
+
+    // ─── DEMO DATA (Bastians rigtige regning, februar 2026) ───
+    const demoData = {
+      name: 'Bastian',
+      total: '568,43',
+      period: 'Februar 2026 · Betales 1. april',
+      kwh: '229',
+      energyAmount: '308,95',
+      energyRate: '134,91',
+      transportAmount: '164,75',
+      transportRate: '71,94',
+      afgiftAmount: '2,29',
+      afgiftRate: '1,00',
+      abonnementAmount: '84,44',
+      gebyrMomsAmount: '121,69',
+      avgPrice: '2,48',
+      agreement: 'TimeEnergi variabel'
+    };
+
+    // ─── FILE INPUT ───
+    document.getElementById('file-input').addEventListener('change', function(e) {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    // Drag and drop
+    const zone = document.getElementById('upload-zone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf') handleFile(file);
+    });
+
+    function handleFile(file) {
+      showScreen('loading');
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        parsePDF(e.target.result);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function parsePDF(arrayBuffer) {
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          fullText += content.items.map(item => item.str).join(' ') + '\n';
+        }
+        const parsed = extractBillData(fullText);
+        if (!parsed) {
+          showScreen('error');
+        } else {
+          bill = parsed;
+          renderBill(bill);
+          showScreen('chat');
+        }
+      } catch (err) {
+        showScreen('error');
+      }
+    }
+
+    function extractBillData(text) {
+      // Normalize text
+      const t = text.replace(/\s+/g, ' ');
+
+      // Total
+      const totalMatch = t.match(/Du skal i alt betale\s*([\d.,]+)kr/i) ||
+                         t.match(/i alt betale\s*([\d.,]+)/i);
+      if (!totalMatch) return null;
+
+      // kWh forbrug
+      const kwhMatch = t.match(/Forbrug\s*([\d.,]+)\s*kWh/i);
+
+      // Periode
+      const periodeMatch = t.match(/Periode\s*([\d.]+)\s*[-–]\s*([\d.]+)/i) ||
+                           t.match(/([\d]{2}\.\d{2}\.\d{4})\s*[-–]\s*([\d]{2}\.\d{2}\.\d{4})/);
+
+      // Energipris
+      const energiMatch = t.match(/TimeEnergi[^0-9]*([\d.,]+)\s*kWh\s*([\d.,]+)\s*øre\s*([\d.,]+)\s*kr/i) ||
+                          t.match(/variabel timepris\s*([\d.,]+)\s*kWh\s*([\d.,]+)øre\s*([\d.,]+)kr/i);
+
+      // Transport
+      const transportMatch = t.match(/Transport[^0-9]*([\d.,]+)\s*kWh\s*([\d.,]+)\s*øre\s*([\d.,]+)\s*kr/i);
+
+      // Elafgift
+      const afgiftMatch = t.match(/Elafgift\s*([\d.,]+)\s*kWh\s*([\d.,]+)\s*øre\s*([\d.,]+)\s*kr/i);
+
+      // Abonnement total
+      const aboMatch = t.match(/I alt\s*([\d.,]+)kr.*?Gebyrer/i) ||
+                       t.match(/Abonnement[^I]*I alt\s*([\d.,]+)/i);
+
+      // Gennemsnitspris
+      const avgMatch = t.match(/gennemsnitlig[^0-9]*([\d.,]+)\s*kroner/i) ||
+                       t.match(/samlet pris pr\. kilowatt[^0-9]*([\d.,]+)/i);
+
+      // Aftale
+      const aftaleMatch = t.match(/(TimeEnergi[^,\n]+)/i);
+
+      // Format periode
+      let period = 'Ukendt periode';
+      if (periodeMatch) {
+        const months = ['','januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+        const d1 = periodeMatch[1].split('.');
+        const d2 = periodeMatch[2].split('.');
+        if (d1.length >= 3 && d2.length >= 3) {
+          period = `${months[parseInt(d1[1])]} ${d1[2]}`;
+        }
+      }
+
+      return {
+        total: totalMatch[1],
+        period: period,
+        kwh: kwhMatch ? kwhMatch[1] : '—',
+        energyAmount: energiMatch ? energiMatch[3] : '—',
+        energyRate: energiMatch ? energiMatch[2] : '—',
+        transportAmount: transportMatch ? transportMatch[3] : '—',
+        transportRate: transportMatch ? transportMatch[2] : '—',
+        afgiftAmount: afgiftMatch ? afgiftMatch[3] : '—',
+        afgiftRate: afgiftMatch ? afgiftMatch[2] : '—',
+        abonnementAmount: aboMatch ? aboMatch[1] : '—',
+        gebyrMomsAmount: '—',
+        avgPrice: avgMatch ? avgMatch[1] : '—',
+        agreement: aftaleMatch ? aftaleMatch[1].trim() : 'Variabel timepris'
+      };
+    }
+
+    function loadDemo() {
+      bill = demoData;
+      renderBill(bill);
+      showScreen('chat');
+    }
+
+    function renderBill(b) {
+      document.getElementById('bill-total').textContent = b.total + ' kr.';
+      document.getElementById('bill-period').textContent = b.period;
+      document.getElementById('bill-kwh').textContent = b.kwh + ' kWh';
+
+      document.getElementById('bill-rows').innerHTML = `
+        <div class="bill-row">
+          <div class="bill-row-left">
+            <div class="bill-row-icon">⚡</div>
+            <div>
+              <div class="bill-row-name">Selve strømmen</div>
+              <div class="bill-row-sub">${b.agreement} · ${b.energyRate} øre/kWh</div>
+            </div>
+          </div>
+          <div class="bill-row-amount">${b.energyAmount} kr.</div>
+        </div>
+        <div class="bill-row">
+          <div class="bill-row-left">
+            <div class="bill-row-icon">🔌</div>
+            <div>
+              <div class="bill-row-name">Transport</div>
+              <div class="bill-row-sub">Net og systemydelse · ${b.transportRate} øre/kWh</div>
+            </div>
+          </div>
+          <div class="bill-row-amount">${b.transportAmount} kr.</div>
+        </div>
+        <div class="bill-row">
+          <div class="bill-row-left">
+            <div class="bill-row-icon">🏛️</div>
+            <div>
+              <div class="bill-row-name">Afgift til staten</div>
+              <div class="bill-row-sub">Elafgift 2026 · ${b.afgiftRate} øre/kWh</div>
+            </div>
+          </div>
+          <div class="bill-row-amount">${b.afgiftAmount} kr.</div>
+        </div>
+        <div class="bill-row">
+          <div class="bill-row-left">
+            <div class="bill-row-icon">📋</div>
+            <div>
+              <div class="bill-row-name">Abonnementer</div>
+              <div class="bill-row-sub">Andel + netselskab + Energinet</div>
+            </div>
+          </div>
+          <div class="bill-row-amount">${b.abonnementAmount} kr.</div>
+        </div>
+      `;
+
+      // Flags baseret på data
+      const flags = [];
+      const afgift = parseFloat((b.afgiftRate || '0').replace(',', '.'));
+      if (afgift <= 1.5) {
+        flags.push({ cls: 'blue', text: '💡 Din elafgift er næsten ingenting — den faldt fra ~90 øre til 1 øre/kWh i 2026' });
+      }
+      const energi = parseFloat((b.energyAmount || '0').replace(',', '.'));
+      const transport = parseFloat((b.transportAmount || '0').replace(',', '.'));
+      if (transport > 0 && energi > 0 && transport / energi > 0.4) {
+        flags.push({ cls: 'yellow', text: '⚠️ Transport koster næsten lige så meget som selve strømmen' });
+      }
+      const kwh = parseFloat((b.kwh || '0').replace(',', '.'));
+      if (kwh > 0 && kwh < 350) {
+        flags.push({ cls: 'green', text: '✓ Dit forbrug er lavt — typisk for en lejlighed uden varmepumpe eller elbil' });
+      }
+      document.getElementById('bill-flags').innerHTML = flags
+        .map(f => `<div class="flag ${f.cls}">${f.text}</div>`)
+        .join('');
+
+      // Nulstil chat med dynamiske svar
+      document.getElementById('chat-messages').innerHTML =
+        '<div class="msg andel">Hej! Jeg har læst din regning. Hvad vil du gerne forstå bedre?</div>';
+    }
+
+    // ─── CHAT ───
+    function buildResponses(b) {
+      return [
+        // === REGNING GENERELT ===
+        {
+          triggers: ['betaler for','hvad er','poster','opdeling','hvad koster','hvad indeholder','hvad er der','forstå','opbyg'],
+          answer: `Din regning på ${b.total} kr. er delt i fire hoveddele. Selve strømmen koster ${b.energyAmount} kr. — det er den del der varierer med spotprisen. Transport koster ${b.transportAmount} kr. — det er betaling til netselskabet for at levere strøm hjem til dig. Elafgiften til staten er kun ${b.afgiftAmount} kr. i 2026, faldet fra ca. 90 øre til 1 øre per kWh. Resten er faste abonnementer og moms.`
+        },
+        {
+          triggers: ['høj','lav','normal','gennemsnit','dyr','billig','sammenlign','andre','typisk','rimelig','fornuftigt'],
+          answer: `${b.avgPrice !== '—' ? `Din gennemsnitspris er ${b.avgPrice} kr. per kWh inkl. alt.` : 'Din samlede pris inkluderer energi, transport, abonnementer og moms.'} Det er tæt på landsgennemsnittet for en husstand med variabel aftale. Transport og abonnementer fylder relativt meget på en lille regning — de er faste udgifter uanset forbrug.`
+        },
+        {
+          triggers: ['hvorfor er den så stor','stor regning','høj regning','dyr regning','for meget'],
+          answer: `Det ligner en stor regning — men den er opdelt i mange poster. Kun ${b.energyAmount} kr. er selve strømmen. Transport (${b.transportAmount} kr.) og faste abonnementer (${b.abonnementAmount} kr.) fylder meget. Hertil kommer 25% moms på det hele. Det er den faste "infrastruktur" alle betaler uanset forbrug.`
+        },
+        {
+          triggers: ['stiger','steget','stigende','øget','mere end','stigning','prisstigning'],
+          answer: `Elpriser kan stige af tre årsager: Spotprisen (Nordpool-børsen) stiger ved koldt vejr eller lav vindproduktion. Netselskaberne kan ændre transporttariffer. Politiske afgifter kan ændres. Din regning på ${b.total} kr. er dog lavere end den ville have været i 2025 — elafgiften faldt fra 90 øre til 1 øre per kWh.`
+        },
+
+        // === TRANSPORT & NETSELSKAB ===
+        {
+          triggers: ['transport','hvad er transport','kabler','levering','forsyningsnet','netledning'],
+          answer: `Transport er det du betaler for at strøm fysisk føres fra produktionsstedet til din stikkontakt — via kabler, transformerstationer og forsyningsnet. I din regning er det ${b.transportAmount} kr. Det bestemmes af dit lokale netselskab — ikke Andel. Prisen er reguleret af myndighederne og kan ikke forhandles.`
+        },
+        {
+          triggers: ['hvem er mit netselskab','hvilket netselskab','lokale netselskab','radius','netvirksomhed','hvem ejer kablerne'],
+          answer: `Dit lokale netselskab er Radius — de ejer og driver kablerne i Storkøbenhavn og Nordsjælland. Radius er en del af Ørsted-koncernen. Det er Radius der fastsætter de ${b.transportAmount} kr. i transport og netabonnement — men beløbet opkræves samlet via Andels faktura. Du kan ikke vælge et andet netselskab.`
+        },
+        {
+          triggers: ['kan jeg skifte netselskab','skifte net','andet netselskab','vælge netselskab'],
+          answer: `Nej — netselskaber er geografiske monopoler. Radius er dit netselskab fordi de ejer kablerne i Brønshøj-området. Det er ikke muligt at vælge et andet, ligesom man ikke kan vælge sin vandforsyning. Du kan derimod frit vælge elhandler (som Andel, Ørsted, Norlys m.fl.).`
+        },
+        {
+          triggers: ['nettarif','netpris','tarifstruktur','nettariffen'],
+          answer: `Nettariffen er den pris netselskabet opkræver for at transportere strøm i deres net. Den varierer over dagen — typisk er den højere i myldretid (07–09 og 17–20) og lavere om natten. Med TimeEnergi-aftale betaler du variabel nettarif, så du sparer endnu mere ved at lægge forbrug til nat.`
+        },
+
+        // === SPOTPRIS & NORDPOOL ===
+        {
+          triggers: ['spotpris','nordpool','elbørs','markedspris','prisdannelse','børspris','elmarked'],
+          answer: `Spotprisen fastsættes dagligt på Nordpool-elbørsen — en fælles europæisk markedsplads. Prisen sættes en dag i forvejen og varierer time for time afhængigt af udbud (vind, sol, vandkraft) og efterspørgsel (vejr, industri). I din periode var gennemsnitsprisen ${b.energyRate} øre/kWh for energien.`
+        },
+        {
+          triggers: ['dk1','dk2','priszone','region','østdanmark','vestdanmark','zone'],
+          answer: `Danmark er delt i to prisområder: DK1 er Jylland og Fyn, DK2 er Sjælland og Bornholm. Du er i DK2. Priszonen afgøres af produktionsmix og forbindelser til nabolande. DK2 er typisk lidt dyrere end DK1 fordi der er mindre vindkraft på Sjælland.`
+        },
+        {
+          triggers: ['vind','vindmølle','vindenergi','solenergi','vejret','vind og sol'],
+          answer: `Vejret påvirker direkte din elpris. Meget vind = lave spotpriser (kan komme under 50 øre/kWh). Meget sol om sommeren giver billig middag. Koldt og stille vejr = høje priser pga. høj efterspørgsel og lav vindproduktion. Med TimeEnergi-aftale følger du disse prisudsving time for time.`
+        },
+
+        // === AFTALETYPER ===
+        {
+          triggers: ['timeenergi','variabel','timepris','hvad er timeenergi','min aftale'],
+          answer: `TimeEnergi betyder at du betaler spotprisen time for time plus Andels tillæg. I perioden betalte du i snit ${b.energyRate} øre per kWh for energien. Det er den mest fleksible aftale — og den billigste hvis du kan flytte forbrug til billige timer. Prisen varierer fra time til time.`
+        },
+        {
+          triggers: ['fast pris','fastpris','fasttarif','fix energi','fixpris','fast elpris'],
+          answer: `En fastprisaftale giver dig samme kWh-pris hele aftaleperioden — typisk 1–2 år. Du er beskyttet mod prisstigninger men betaler mere end nødvendigt hvis priserne falder. Med din nuværende variabel TimeEnergi-aftale følger du markedet og kan spare i perioder med lavt forbrug.`
+        },
+        {
+          triggers: ['hvilken aftale er bedst','bedste aftale','skift aftale','anbefalet aftale'],
+          answer: `Variabel pris (TimeEnergi) er bedst hvis du kan flytte forbrug til billige timer. Fast pris giver ro og forudsigelighed — særligt hvis du er bekymret for prisstigninger. Det afhænger af din livsstil. Andels app viser altid hvornår det er billigst at bruge strøm.`
+        },
+
+        // === BESPARELSER ===
+        {
+          triggers: ['spare','sparet','billigere','optimere','reducere','hvad kan jeg gøre'],
+          answer: `Med variabel pris er de bedste sparemuligheder: Flyt vask, opvask og opladning til natten (23–06) eller middag (11–14) — sparer 15–30% på energidelen. Sluk standby-apparater — de trækker 5–15% af dit samlede forbrug. Tjek Andels app for dagens timepriser.`
+        },
+        {
+          triggers: ['bedste tidspunkt','hvornår er det billigst','billigste timer','hvornår spare','hvornår bruge strøm'],
+          answer: `De billigste timer er typisk: Nat kl. 23–06 (lavt forbrug, god vindproduktion) og Middag kl. 11–14 (sol- og vindproduktion topper). De dyreste er morgenmyldretid 07–09 og eftermiddagsmyldretid 17–19. Andels app viser præcis hvornår det er billigst i morgen.`
+        },
+        {
+          triggers: ['nat','natladning','om natten','kl 23','kl. 23','om natten'],
+          answer: `Nat er typisk det billigste tidspunkt at bruge strøm — af to grunde. Spotprisen er lav fordi efterspørgslen er lav. Nettariffen er oftest lavere om natten. Sæt elbilsladning, vaskemaskine og opvaskemaskine til at starte kl. 23. De fleste moderne apparater har forsinkelsesfunktion.`
+        },
+        {
+          triggers: ['5 tips','konkrete råd','gode råd','hvad kan jeg gøre','praktiske tips'],
+          answer: `Fem konkrete ting: 1. Sæt vaskemaskine og opvask til kl. 23. 2. Sluk TV, konsol og ladere i standby. 3. Sæt prisalarm i Andels app. 4. Sæt køleskab til 4°C og fryser til -18°C — ikke koldere. 5. Undgå at sætte kogepladen på fuld effekt unødigt.`
+        },
+        {
+          triggers: ['spidsbelastning','peak','rush hour','myldretid','dyre timer'],
+          answer: `Spidsbelastning opstår to gange dagligt: 07–09 og 17–19 når mange bruger strøm på én gang. I disse timer er spotprisen og nettariffen typisk højest. Undgå energikrævende apparater i disse timer — det er den hurtigste vej til en lavere regning.`
+        },
+
+        // === FORBRUG ===
+        {
+          triggers: ['forbrug','kwh','brugte','apparater','hvad bruger jeg strøm på'],
+          answer: `Din regning viser ${b.kwh} kWh i perioden. ${parseFloat((b.kwh||'0').replace(',','.')) < 350 ? 'Det er relativt lavt — typisk for en lejlighed uden varmepumpe eller elbil.' : 'Det er et normalt forbrug.'} Andels app kan vise dit forbrug time for time. De største strømsluger er typisk vaskemaskine, opvask, ovn og varme.`
+        },
+        {
+          triggers: ['gennemsnitsforbrug','typisk forbrug','dansk husstand','husstandsgennemsnit','normal husstand'],
+          answer: `En dansk husstand bruger ca. 4.000 kWh om året — ca. 333 kWh per måned. Et par i lejlighed: 2.500–3.500 kWh/år. Enfamiliehus: 4.000–6.000 kWh/år. Hus med varmepumpe: 8.000–15.000 kWh/år. Dit forbrug på ${b.kwh} kWh er ${parseFloat((b.kwh||'0').replace(',','.'))<333?'under':'over'} månedsgennemsnittet.`
+        },
+        {
+          triggers: ['vampirstrøm','standby','standby-forbrug','sover','slukket apparat'],
+          answer: `Vampirstrøm er det strøm apparater trækker i standby. TV: ca. 1–3 watt. Spilkonsol: 0,5–8 watt. Ladere: 0–2 watt. Samlet kan standby udgøre 5–15% af dit elforbrug. Løsning: Masterstrømskinne med afbryder eller smarte stik der slukker automatisk.`
+        },
+        {
+          triggers: ['køleskab','fryser','køleskabs-forbrug','hvad bruger køleskabet'],
+          answer: `Et moderne køleskab bruger 150–250 kWh om året. Kombineret køleskab-fryser: 200–350 kWh/år. Tip: Sæt køleskab til 4°C og fryser til -18°C — lavere temperatur er spild. Sørg for tætsluttende gummilister og placér det ikke ved siden af ovnen eller kogepladen.`
+        },
+        {
+          triggers: ['opvaskemaskine','opvasker','opvask','kør opvask'],
+          answer: `En opvaskemaskine bruger typisk 1,0–1,5 kWh per vask ved 60°C. Kør den om natten kl. 23–01 for den laveste pris — de fleste modeller har forsinkelsesfunktion (timer). Med 20 vaske om måneden er det 20–30 kWh — flyt dem til natten og spar op til 30%.`
+        },
+        {
+          triggers: ['vaskemaskine','tørretumbler','tørret','vask tøj','kør vask'],
+          answer: `En vaskemaskine bruger 1,5–2,5 kWh per vask. Tørretumbler: 2,5–5 kWh per tørring. Kør dem om natten. De fleste moderne maskiner har forsinket start-timer. Vasker du 20 gange om måneden og tørrer halvdelen, bruger du ca. 60–90 kWh — natladning sparer 20–40% på den del.`
+        },
+
+        // === ELAFGIFT & AFGIFTER ===
+        {
+          triggers: ['afgift','stat','elafgift','skat','statens afgift'],
+          answer: `Elafgiften i din regning er kun ${b.afgiftAmount} kr. — næsten ingenting. Fra januar 2026 sænkede regeringen elafgiften fra 90 øre til 1 øre per kWh. Det svarer til at din regning er ca. 200 kr. billigere om måneden end i 2025. Det er den mest markante afgiftsændring i årtier.`
+        },
+        {
+          triggers: ['2026','faldet','ny afgift','afgiftsfald','ændringer 2026','politisk beslutning'],
+          answer: `Fra januar 2026 faldt elafgiften fra ca. 90 øre til 1 øre per kWh — et fald på 98,9%. For en husstand med 300 kWh/md. svarer det til ca. 267 kr. i besparelse per måned. Din regning afspejler dette — elafgiften er kun ${b.afgiftAmount} kr. mod ca. 206 kr. i 2025.`
+        },
+        {
+          triggers: ['pso','pso-afgift','vedvarende energi-tilskud'],
+          answer: `PSO-afgiften (Public Service Obligation) dækkede tilskud til vedvarende energi og blev afskaffet i 2022. Den er ikke længere på din regning. Energinets abonnement dækker stadig systemdrift, balancering af nettet og nødvendige sikkerhedsreserver.`
+        },
+
+        // === ABONNEMENTER ===
+        {
+          triggers: ['abonnement','fast','månedligt','tre abonnementer','hvad er abonnementerne'],
+          answer: `Du betaler tre abonnementer: Andel (19 kr./md.) for din elaftale, Radius/netselskabet (45,96 kr./md.) for forbindelsen til forsyningsnettet, og Energinet (19,48 kr./md.) for drift af det nationale elsystem. Tilsammen ${b.abonnementAmount} kr. — faste udgifter uanset forbrug.`
+        },
+        {
+          triggers: ['hvad er energinet','energinets abonnement','energinet.dk','hvad er energinet for noget'],
+          answer: `Energinet er det statsejede selskab der driver Danmarks transmissionsnet og sørger for at udbud og efterspørgsel balancerer i realtid. Alle betaler et fast abonnement til Energinet uanset forbrug eller valg af elhandler. Det er ikke Andels penge — det går direkte til systemdriften.`
+        },
+        {
+          triggers: ['kan jeg slippe for abonnement','undgå abonnement','fjerne abonnement','reducere abonnement'],
+          answer: `Andels abonnement (19 kr.) er knyttet til din aftale — du kan skifte til en aftale med lavere abonnement. Radius-abonnementet og Energinets bidrag kan du ikke undgå så længe du er tilsluttet elnettet. Alle disse priser er reguleret af Forsyningstilsynet.`
+        },
+
+        // === MOMS ===
+        {
+          triggers: ['moms','25%','hvad er moms','momsen på regning'],
+          answer: `Moms udgør 25% af grundbeløbet og er lovpligtig på alle varer og ydelser i Danmark. Den beregnes af alle poster undtagen moms selv. Moms er den samme for alle — du kan ikke undgå den. Den udgør en betragtelig del af din samlede regning.`
+        },
+
+        // === BETALINGSSERVICE & GEBYR ===
+        {
+          triggers: ['betalingsservice','gebyr','bs-gebyr','betalingsgebyr','8 kr'],
+          answer: `Betalingsservicegebyret er 8 kr. per måned — det betaler du for automatisk betaling via PBS. Du kan slippe for gebyret ved at skifte til e-faktura med betalingslink via netbank. Kontakt Andels kundeservice for at ændre betalingsform — det tager et minut.`
+        },
+        {
+          triggers: ['hvornår betales','betalingsdato','forfaldsdato','betales den','forfalder'],
+          answer: `Din regning betales typisk den 1. i måneden efter opgørelsesperioden via betalingsservice. Andel sender en e-mail-advis ca. 3 uger i forvejen. Betalingen trækkes automatisk på forfaldsdatoen. Du kan se præcis betalingsdato på din regning eller i appen.`
+        },
+        {
+          triggers: ['faktura','regning sendes','modtager jeg','advis','e-faktura','opgørelse'],
+          answer: `Din regning (kaldet "opgørelse") dækker en fuld måned og sendes typisk den 10.–15. i den efterfølgende måned. Du modtager en e-mail-advis med link til regningen i appen eller på Min Side. Betalingen trækkes automatisk på forfaldsdatoen via betalingsservice.`
+        },
+
+        // === ELBIL ===
+        {
+          triggers: ['elbil','lad','oplade','lader','elbilslader','ev','elbilsforbrug','elbilen'],
+          answer: `En elbil bruger typisk 15–25 kWh per 100 km. Hjemmeladning med 7–11 kW lader kan fylde regningen markant. Bedste tidspunkt: kl. 23–06 (billigste timer + lav nettarif). Med 10.000 km/år og 20 kWh/100 km bruger du ca. 2.000 kWh til bilen alene — TimeEnergi er ideel til det.`
+        },
+        {
+          triggers: ['elbil tarif','elbil-tillæg','hjemmeoplader','wallbox','ladning hjemme'],
+          answer: `Andel har ikke en separat elbil-tarif, men TimeEnergi variabel er ideel til elbilsejere: Du lader om natten til spotpris — ofte 50–90 øre/kWh inkl. nettarif. Andels app viser hvilke timer der er billigst, og du kan sætte laderens timer derefter.`
+        },
+
+        // === VARMEPUMPE ===
+        {
+          triggers: ['varmepumpe','varmepump','luft til luft','luft til vand','gulvvarme varmepumpe'],
+          answer: `En varmepumpe bruger typisk 3.000–10.000 kWh/år afhængigt af størrelse og isolering. Det øger regningen markant men er stadig billigere end fjernvarme eller gas i de fleste tilfælde. Med TimeEnergi sættes opvarmningen til de billigste timer via intelligent termostat.`
+        },
+
+        // === SOLCELLER ===
+        {
+          triggers: ['solceller','solpanel','salgspris','nettoafregning','sælge strøm','sol på taget'],
+          answer: `Har du solceller kan du sælge overskudsstrøm til nettet til spotprisen. Andel administrerer nettoafregning — du modtager en kreditnota for det du sælger. I sommermåneder kan solceller dække 50–100% af et enfamiliehus' forbrug. Kontakt Andel for at oprette nettoafregning.`
+        },
+
+        // === HJEMMEBATTERI ===
+        {
+          triggers: ['batteri','hjemmebatteri','opbevare strøm','gemme strøm','batterilagring','tesla powerwall'],
+          answer: `Hjemmebatterier lagrer billig strøm til brug i dyre timer. Pris: 40.000–100.000 kr. Primært relevant hvis du har solceller. Tilbagebetalingstid er 10–15 år med nuværende priser. Markedet vokser og priserne falder. Kontakt Andel for rådgivning om installation.`
+        },
+
+        // === FLYTNING ===
+        {
+          triggers: ['flytte','flytning','ny adresse','flytning af el','anmelde flytning','nyt hjem','fraflytning'],
+          answer: `Når du flytter skal du anmelde flytning til Andel med præcis indflytningsdato. Det gøres på Min Side på andel.dk eller ved at ringe til kundeservice. Andel orienterer automatisk Radius. Du er ansvarlig for el fra den dag du overtager boligen — selv om du ikke bor der endnu.`
+        },
+
+        // === SKIFT ELHANDLER ===
+        {
+          triggers: ['skifte selskab','ny leverandør','andre selskaber','billigste elselskab','prissammenligning','elpris.dk'],
+          answer: `Du kan frit skifte elhandler i Danmark — netselskabet er uafhængigt. Skiftet tager typisk 14 dage og sker uden afbrydelse. For at sammenligne priser brug elpris.dk (Forsyningstilsynets portal). De vigtigste parametre er kWh-tillæg, månedligt abonnement og eventuel bindingsperiode.`
+        },
+        {
+          triggers: ['bindingsperiode','bundet','opsigelse','varselsperiode','opsige aftale'],
+          answer: `Andels TimeEnergi-aftale har typisk 1–3 måneders opsigelsesvarsel. Check din aftale på Min Side. Der er ingen strafgebyr ved opsigelse efter bindingsperioden. Fast pris-aftaler kan have bindingsperiode — check altid vilkårene inden skift.`
+        },
+
+        // === APP & MIN SIDE ===
+        {
+          triggers: ['app','andels app','min side','hjemmeside','log ind','login','portal','app store'],
+          answer: `Andels app og Min Side viser: din aktuelle regning, timevisning af forbrug, dagens og morgendagens elpriser, din aftale og abonnement. Du kan sætte prisalarmer og se historiske data. App: søg "Andel Energi" i App Store / Google Play. Min Side: andel.dk/minside`
+        },
+        {
+          triggers: ['timepriser i appen','se priser','prisvarsel','notifikation','alarm'],
+          answer: `I Andels app kan du sætte en prisnotifikation der advarer dig når prisen falder under en bestemt grænse — f.eks. 1 kr./kWh. Det er særligt nyttigt til ladning og vask. Gå til "Timepriser" i appen og tryk "Sæt alarm".`
+        },
+        {
+          triggers: ['pris i morgen','morgendagens priser','kommende priser','dag-frem','hvad koster det i morgen'],
+          answer: `Nordpool-priserne for næste dag offentliggøres kl. 13:00. Andels app opdaterer timepriserne kort derefter — vist som grøn (billig), gul (middel) eller rød (dyr) per time. Check det om aftenen og planlæg vaskemaskine og elbilsladning derefter.`
+        },
+
+        // === ELMÅLER / AMS ===
+        {
+          triggers: ['måler','elmåler','ams','smart måler','intelligent måler','aflæse','fjernaflæsning'],
+          answer: `Alle danske boliger har siden 2020 skullet have en AMS-måler (intelligent måler) der sender data automatisk til netselskabet. Radius aflæser din måler fjernaflæsning — du behøver ikke selv aflæse. Dine forbrugsdata kan ses time for time i Andels app.`
+        },
+
+        // === GRØN ENERGI ===
+        {
+          triggers: ['grøn','vedvarende','miljø','co2','klimaaftryk','bæredygtig','grøn strøm','vindenergi'],
+          answer: `Andel tilbyder strøm med garanti for oprindelse fra vedvarende energikilder (primært vindkraft og sol). Det dokumenteres via et GO-certifikat (Garanti for Oprindelse). Din strøm er fysisk den samme som alle andres — men certifikatet sikrer at tilsvarende mængde vedvarende strøm produceres.`
+        },
+
+        // === ÅRSOPGØRELSE ===
+        {
+          triggers: ['årsopgørelse','hele året','samlet for året','oversigt over år','12 måneder'],
+          answer: `Du kan se din årsopgørelse på Min Side på andel.dk — den vises automatisk sidst i januar. Den viser samlet forbrug og omkostninger for hele kalenderåret. Det er nyttigt til budgetlægning. Du kan eksportere den som PDF fra Min Side.`
+        },
+
+        // === SMART HOME ===
+        {
+          triggers: ['smart home','automatik','automatisere','google home','alexa','home assistant'],
+          answer: `Smart home-enheder kan automatisk starte vaskemaskine og opvask når strøm er billig. Home Assistant kan hente Andels timepriser og styre smarte stik derefter. IKEA TRÅDFRI, Shelly og TP-Link stik understøtter tidsplaner. En simpel timer i stikkontakten er det enkleste.`
+        },
+
+        // === KONTAKT & KLAGE ===
+        {
+          triggers: ['klage','klagemulighed','energiklagenævnet','anke','utilfreds','fejl på regning'],
+          answer: `Er du utilfreds med din regning kan du: 1. Kontakte Andels kundeservice direkte. 2. Klage til Forbrugerklagenævnet (borger.dk) for private kunder. 3. Klage til Energiklagenævnet (ekn.dk) om netselskab og leveringspligtige ydelser. Gem altid din regning som PDF.`
+        },
+        {
+          triggers: ['kontakt andel','ringe til andel','kundeservice','telefon andel','kundecenter'],
+          answer: `Du kan kontakte Andels kundeservice på: Telefon 70 10 70 10 (hverdage 8–18, lørdag 9–14). E-mail via andel.dk/kontakt. Chat på Min Side. Du kan også bestille tilbagekald fra appen hvis du ikke vil vente i kø.`
+        },
+
+        // === STRØMAFBRYDELSE ===
+        {
+          triggers: ['strømafbrydelse','afbrydelse','strøm er gået','blackout','strøm væk','fejl på ledning'],
+          answer: `Strømafbrydelser anmeldes til Radius (netselskabet) — ikke Andel. Ring til Radius fejlmeldingsnummer: 72 10 80 20 (24 timer). Andel leverer kun elaftalens administrative del — den fysiske levering er Radius' ansvar. Se driftsforstyrrelser på radius-elnet.dk.`
+        },
+
+        // === ENERGIMÆRKE ===
+        {
+          triggers: ['energimærke','hus energimærke','energiforbedring','isolering','energirenover'],
+          answer: `Boligens energimærke (A–G) påvirker dit elforbrug. Et dårligt isoleret hus kræver mere varme — og bruger du el-radiatorer eller varmepumpe stiger forbruget markant. Energiforbedringer (isolering, vinduer, varmepumpe) er den mest varige måde at reducere elregningen.`
+        },
+
+        // === ACONTO ===
+        {
+          triggers: ['aconto','á conto','acontobetaling','estimeret forbrug','bagudrettet'],
+          answer: `Andels TimeEnergi-aftale fakturerer bagudrettet — du betaler for faktisk forbrug i den foregående måned. Der er ingen acontobetaling. Din regning er baseret på aflæste data fra din AMS-måler via Radius. Ældre aftaler med aconto opgøres kvartalsvis eller årligt.`
+        },
+
+        // === EAN / KUNDENUMMER ===
+        {
+          triggers: ['ean','installationsnummer','kundenummer','kontraktnummer','mit kundenummer'],
+          answer: `Dit EAN-nummer (18 cifre) identificerer din elinstallation og bruges ved flytning eller skift af elhandler. Du finder det på din regning eller på Min Side. Dit kundenummer bruges til at identificere dig over for Andels kundeservice.`
+        },
+
+        // === GENERELT ===
+        {
+          triggers: ['liberaliseret','elmarkedet','konkurrence på el','elmarked'],
+          answer: `Det danske elmarked er delvist liberaliseret: Du kan frit vælge elhandler (selskab som Andel). Du kan ikke vælge netselskab — det er et geografisk monopol. Priserne for netydelser og afgifter fastsættes af myndighederne. Elhandlerpriser (energidelen) er frit sat af markedet.`
+        },
+        {
+          triggers: ['hjælp','forstår ikke','kan du forklare','hvad betyder','forklaring'],
+          answer: `Spørg gerne om præcis den post du vil forstå! Du kan spørge om: hvad transport er, hvad dit netselskab hedder (Radius), hvornår du bedst bruger strøm, hvad elafgiften er, eller hvad TimeEnergi-aftalen betyder. Jeg er her for at gøre regningen forståelig.`
+        }
+      ];
+    }
+
+    const fallback = 'Det kan jeg ikke svare på ud fra din regning alene — men prøv at spørge om hvad du betaler for, hvad transport er, hvad Radius er, eller om du kunne have sparet noget.';
+
+    function getResponse(text) {
+      const lower = text.toLowerCase();
+      const responses = buildResponses(bill);
+      for (const r of responses) {
+        if (r.triggers.some(t => lower.includes(t))) return r.answer;
+      }
+      return fallback;
+    }
+
+    function addMessage(text, sender) {
+      const msgs = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function sendChip(text) {
+      addMessage(text, 'user');
+      setTimeout(() => addMessage(getResponse(text), 'andel'), 400);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addMessage(text, 'user');
+      setTimeout(() => addMessage(getResponse(text), 'andel'), 400);
+    }
+
+    function showScreen(name) {
+      document.getElementById('screen-landing').style.display = 'none';
+      document.getElementById('screen-loading').style.display = 'none';
+      document.getElementById('screen-error').style.display = 'none';
+      document.getElementById('screen-chat').classList.add('hidden');
+
+      if (name === 'landing') document.getElementById('screen-landing').style.display = 'flex';
+      if (name === 'loading') document.getElementById('screen-loading').style.display = 'flex';
+      if (name === 'error')   document.getElementById('screen-error').style.display = 'flex';
+      if (name === 'chat')    document.getElementById('screen-chat').classList.remove('hidden');
+    }
+
+    function resetToLanding() {
+      document.getElementById('file-input').value = '';
+      showScreen('landing');
+      document.getElementById('screen-landing').style.display = 'flex';
+    }
+
+    // Init
+    document.getElementById('screen-landing').style.display = 'flex';
+  </script>
+</body>
+</html>

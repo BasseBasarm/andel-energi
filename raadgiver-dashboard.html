@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rådgiver-dashboardet — Andel Energi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:    #1B2E4B;
+      --blue-m:  #2A4570;
+      --blue-lt: #E8EEF7;
+      --accent:  #4A90D9;
+      --green:   #2ECC9A;
+      --white:   #FFFFFF;
+      --gray-1:  #F4F6FA;
+      --gray-2:  #E2E8F0;
+      --gray-3:  #94A3B8;
+      --text:    #1A202C;
+      --text-lt: #64748B;
+      --orange:  #F59E0B;
+      --red:     #EF4444;
+      --green2:  #10B981;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--gray-1);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* TOP NAV */
+    .topnav {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-2);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .topnav-logo {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none; margin-right: 8px;
+    }
+    .topnav-logo-mark {
+      width: 28px; height: 28px; background: var(--blue);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    }
+    .topnav-logo-mark svg { width: 14px; }
+    .topnav-logo-text { font-size: 13px; font-weight: 700; color: var(--blue); }
+    .topnav-divider { width: 1px; height: 24px; background: var(--gray-2); }
+    .topnav-badge {
+      font-size: 11px; font-weight: 600; background: var(--blue-lt);
+      color: var(--blue); padding: 3px 9px; border-radius: 20px;
+    }
+    .topnav-search {
+      flex: 1; max-width: 320px;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--gray-1); border: 1px solid var(--gray-2);
+      border-radius: 8px; padding: 0 12px; height: 34px;
+    }
+    .topnav-search input {
+      border: none; background: none; outline: none;
+      font-size: 13px; color: var(--text); width: 100%;
+    }
+    .topnav-right {
+      margin-left: auto; display: flex; align-items: center; gap: 12px;
+    }
+    .customer-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--gray-1); border: 1px solid var(--gray-2);
+      border-radius: 8px; padding: 5px 12px;
+    }
+    .customer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green2); }
+    .customer-name { font-size: 13px; font-weight: 600; color: var(--blue); }
+    .customer-case { font-size: 11px; color: var(--text-lt); }
+    .status-chip {
+      font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .status-chip.open { background: #FEF3C7; color: #92400E; }
+    .advisor-avatar {
+      width: 32px; height: 32px; background: var(--blue);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 12px; font-weight: 700; color: white;
+    }
+    .back-link {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--text-lt); text-decoration: none; font-size: 13px;
+    }
+    .back-link:hover { color: var(--blue); }
+
+    /* BODY LAYOUT */
+    .body-wrap {
+      flex: 1; display: flex; overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--gray-2);
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      padding: 0 12px;
+      margin-bottom: 4px;
+    }
+    .sidebar-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--gray-3);
+      padding: 8px 8px 4px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; font-weight: 500;
+      color: var(--text-lt); transition: all 0.15s;
+    }
+    .sidebar-item:hover { background: var(--gray-1); color: var(--text); }
+    .sidebar-item.active {
+      background: var(--blue-lt); color: var(--blue); font-weight: 600;
+    }
+    .sidebar-item .icon { font-size: 15px; width: 20px; text-align: center; }
+    .sidebar-item .badge {
+      margin-left: auto; background: var(--blue); color: white;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px;
+    }
+
+    /* MAIN */
+    .main-content {
+      flex: 1; overflow-y: auto; padding: 24px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* SHARED COMPONENTS */
+    .page-title {
+      font-size: 22px; font-weight: 800; color: var(--blue);
+      letter-spacing: -0.5px; margin-bottom: 4px;
+    }
+    .page-sub {
+      font-size: 14px; color: var(--text-lt); margin-bottom: 24px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .card {
+      background: var(--white); border-radius: 12px;
+      border: 1px solid var(--gray-2);
+      padding: 20px; position: relative;
+    }
+    .card.blue-bg { background: var(--blue); border-color: var(--blue); }
+    .card-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--text-lt); margin-bottom: 12px;
+    }
+    .card-title.white { color: rgba(255,255,255,0.6); }
+    .big-num {
+      font-size: 32px; font-weight: 800; color: var(--blue);
+      letter-spacing: -1px; line-height: 1;
+    }
+    .big-num.white { color: white; }
+    .num-sub { font-size: 13px; color: var(--text-lt); margin-top: 4px; }
+    .num-sub.white { color: rgba(255,255,255,0.6); }
+    .chip-small {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .chip-small.red { background: #FEE2E2; color: #991B1B; }
+    .chip-small.yellow { background: #FEF3C7; color: #92400E; }
+    .chip-small.green { background: #D1FAE5; color: #065F46; }
+    .chip-small.blue { background: var(--blue-lt); color: var(--blue); }
+
+    /* BILL BREAKDOWN */
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto 140px;
+      align-items: start;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-2);
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .br-icon {
+      width: 36px; height: 36px; background: var(--blue-lt);
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; flex-shrink: 0;
+    }
+    .br-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .br-explain { font-size: 13px; color: var(--text-lt); margin-top: 3px; line-height: 1.5; }
+    .br-amount { font-size: 16px; font-weight: 700; color: var(--blue); white-space: nowrap; text-align: right; }
+    .br-influence {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 4px 8px;
+      border-radius: 6px; white-space: nowrap;
+      justify-self: end;
+    }
+    .br-influence.yes { background: #D1FAE5; color: #065F46; }
+    .br-influence.partly { background: #FEF3C7; color: #92400E; }
+    .br-influence.no { background: #F3F4F6; color: #6B7280; }
+
+    /* TRANSLATION MODULE */
+    .translation-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;
+    }
+    .translation-side { background: var(--gray-1); border-radius: 10px; padding: 16px; }
+    .translation-side.customer { border-left: 3px solid var(--orange); }
+    .translation-side.system { border-left: 3px solid var(--green2); }
+    .trans-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .trans-label.orange { color: var(--orange); }
+    .trans-label.green { color: var(--green2); }
+    .trans-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; color: var(--text-lt); margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .trans-item .bullet { color: var(--gray-3); flex-shrink: 0; }
+    .plain-explain {
+      background: var(--blue-lt); border-radius: 10px; padding: 16px;
+      border-left: 3px solid var(--blue);
+    }
+    .plain-explain p {
+      font-size: 14px; color: var(--blue); line-height: 1.65; font-style: italic;
+    }
+
+    /* APP MIRROR */
+    .app-tabs {
+      display: flex; gap: 4px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--gray-2); padding-bottom: 0;
+    }
+    .app-tab {
+      padding: 8px 14px; font-size: 13px; font-weight: 500;
+      color: var(--text-lt); cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -1px; transition: all 0.15s;
+    }
+    .app-tab:hover { color: var(--blue); }
+    .app-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+    .app-panel { display: none; }
+    .app-panel.active { display: block; }
+    .app-screen {
+      background: var(--blue); border-radius: 20px; padding: 20px;
+      max-width: 320px; margin: 0 auto;
+    }
+    .app-screen-title { font-size: 16px; font-weight: 700; color: white; margin-bottom: 4px; }
+    .app-screen-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 16px; }
+    .app-item {
+      background: rgba(255,255,255,0.1); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .app-item-text { font-size: 13px; color: rgba(255,255,255,0.85); }
+    .app-item-val { font-size: 13px; font-weight: 700; color: white; }
+    .callout {
+      background: var(--green); border-radius: 8px;
+      padding: 10px 14px; margin-top: 12px;
+      font-size: 12px; font-weight: 600; color: var(--blue);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* MATRIX */
+    .matrix-table { width: 100%; border-collapse: collapse; }
+    .matrix-table th {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; color: var(--text-lt);
+      padding: 8px 14px; text-align: center;
+      background: var(--gray-1);
+    }
+    .matrix-table th:first-child { text-align: left; }
+    .matrix-table td {
+      padding: 12px 14px; font-size: 13px;
+      border-bottom: 1px solid var(--gray-2);
+    }
+    .matrix-table tr:last-child td { border-bottom: none; }
+    .matrix-table td:first-child { font-weight: 600; color: var(--text); }
+    .matrix-table td { text-align: center; }
+    .matrix-table td:first-child { text-align: left; }
+    .m-yes {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600;
+      background: #D1FAE5; color: #065F46;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .m-partly {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600;
+      background: #FEF3C7; color: #92400E;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .m-no {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600;
+      background: #F3F4F6; color: #6B7280;
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* NEXT ACTIONS */
+    .action-item {
+      background: var(--white); border-radius: 12px;
+      border: 1px solid var(--gray-2); padding: 16px 20px;
+      margin-bottom: 10px; display: flex;
+      align-items: flex-start; gap: 14px;
+    }
+    .action-num {
+      width: 28px; height: 28px; background: var(--blue);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 12px; font-weight: 700;
+      color: white; flex-shrink: 0; margin-top: 1px;
+    }
+    .action-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .action-desc { font-size: 13px; color: var(--text-lt); line-height: 1.5; }
+    .action-meta { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* TIMELINE */
+    .timeline { padding: 8px 0; }
+    .tl-item {
+      display: flex; gap: 14px; margin-bottom: 16px;
+      align-items: flex-start;
+    }
+    .tl-dot-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      flex-shrink: 0; width: 20px;
+    }
+    .tl-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tl-dot.done { background: var(--green2); }
+    .tl-dot.now  { background: var(--blue); box-shadow: 0 0 0 3px var(--blue-lt); }
+    .tl-dot.next { background: var(--gray-2); }
+    .tl-line { width: 1px; flex: 1; background: var(--gray-2); margin-top: 4px; min-height: 24px; }
+    .tl-body {}
+    .tl-time { font-size: 11px; color: var(--text-lt); margin-bottom: 2px; }
+    .tl-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .tl-sub { font-size: 13px; color: var(--text-lt); margin-top: 2px; }
+
+    /* INSIGHT MODULE */
+    .insight-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .insight-card {
+      background: var(--white); border-radius: 10px;
+      border: 1px solid var(--gray-2); padding: 16px;
+    }
+    .insight-icon { font-size: 22px; margin-bottom: 8px; }
+    .insight-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--text-lt); margin-bottom: 6px;
+    }
+    .insight-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+    /* FAQ ACCORDION */
+    .faq-section { margin-bottom: 20px; }
+    .faq-category {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.9px;
+      text-transform: uppercase; color: var(--text-lt);
+      margin-bottom: 8px; margin-top: 16px; padding-left: 2px;
+    }
+    .faq-item {
+      background: var(--white); border: 1px solid var(--gray-2);
+      border-radius: 8px; margin-bottom: 4px; overflow: hidden;
+    }
+    .faq-question {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; cursor: pointer; gap: 10px;
+      font-size: 13px; font-weight: 600; color: var(--text);
+      user-select: none;
+    }
+    .faq-question:hover { background: var(--gray-1); }
+    .faq-chevron {
+      flex-shrink: 0; transition: transform 0.2s;
+      color: var(--gray-3); font-size: 10px;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-body {
+      display: none; padding: 0 14px 14px;
+      border-top: 1px solid var(--gray-2);
+    }
+    .faq-item.open .faq-body { display: block; }
+    .faq-til-kunden {
+      margin-top: 10px; padding: 10px 12px;
+      background: var(--blue-lt); border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .faq-til-kunden-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.7px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 5px;
+    }
+    .faq-til-kunden-text {
+      font-size: 13px; color: var(--blue); line-height: 1.6;
+      font-style: italic;
+    }
+    .faq-teknisk {
+      margin-top: 8px; padding: 10px 12px;
+      background: var(--gray-1); border-radius: 6px;
+    }
+    .faq-teknisk-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.7px;
+      text-transform: uppercase; color: var(--text-lt); margin-bottom: 5px;
+    }
+    .faq-teknisk-text { font-size: 12px; color: var(--text-lt); line-height: 1.6; }
+    .faq-search-wrap {
+      position: relative; margin-bottom: 16px;
+    }
+    .faq-search {
+      width: 100%; padding: 10px 14px 10px 36px;
+      border: 1px solid var(--gray-2); border-radius: 8px;
+      font-size: 13px; background: var(--white); color: var(--text);
+      outline: none;
+    }
+    .faq-search:focus { border-color: var(--accent); }
+    .faq-search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-3); pointer-events: none;
+    }
+
+    /* SCROLLBAR */
+    .main-content::-webkit-scrollbar { width: 4px; }
+    .main-content::-webkit-scrollbar-track { background: transparent; }
+    .main-content::-webkit-scrollbar-thumb { background: var(--gray-2); border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .grid-2, .grid-3, .translation-grid, .insight-grid { grid-template-columns: 1fr; }
+      .breakdown-row { grid-template-columns: 36px 1fr; }
+      .br-amount, .br-influence { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topnav">
+    <a href="index.html" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </a>
+    <a href="/" class="topnav-logo">
+      <div class="topnav-logo-mark">
+        <svg viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L12 11H2L7 1Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <span class="topnav-logo-text">Andel Energi</span>
+    </a>
+    <div class="topnav-divider"></div>
+    <span class="topnav-badge">Rådgiveroverblik</span>
+    <div class="topnav-search">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        <circle cx="5.5" cy="5.5" r="4" stroke="#94A3B8" stroke-width="1.3"/>
+        <path d="M9 9L11.5 11.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <input type="text" placeholder="Søg kunde eller sag..."/>
+    </div>
+    <div class="topnav-right">
+      <div class="customer-chip">
+        <div class="customer-dot"></div>
+        <div>
+          <div class="customer-name">Bastian · 3969150</div>
+          <div class="customer-case">Forstår ikke regningen</div>
+        </div>
+      </div>
+      <span class="status-chip open">Åben sag</span>
+      <div class="advisor-avatar">ILV</div>
+    </div>
+  </div>
+
+  <div class="body-wrap">
+
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sag</div>
+        <div class="sidebar-item active" onclick="showTab('overblik', this)">
+          <span class="icon">📊</span> Overblik
+        </div>
+        <div class="sidebar-item" onclick="showTab('regning', this)">
+          <span class="icon">📄</span> Regning forklaret <span class="badge">!</span>
+        </div>
+        <div class="sidebar-item" onclick="showTab('oversaet', this)">
+          <span class="icon">🔄</span> Oversæt regning
+        </div>
+        <div class="sidebar-item" onclick="showTab('forbrug', this)">
+          <span class="icon">⚡</span> Forbrug
+        </div>
+        <div class="sidebar-item" onclick="showTab('priser', this)">
+          <span class="icon">📈</span> Priser og aftale
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Vejledning</div>
+        <div class="sidebar-item" onclick="showTab('app', this)">
+          <span class="icon">📱</span> App-vejledning
+        </div>
+        <div class="sidebar-item" onclick="showTab('naeste', this)">
+          <span class="icon">✅</span> Næste handling
+        </div>
+        <div class="sidebar-item" onclick="showTab('matrix', this)">
+          <span class="icon">🎯</span> Hvad kan kunden styre?
+        </div>
+        <div class="sidebar-item" onclick="showTab('tidslinje', this)">
+          <span class="icon">🕐</span> Kunderejse
+        </div>
+        <div class="sidebar-item" onclick="showTab('indsigt', this)">
+          <span class="icon">💡</span> Organisatorisk læring
+        </div>
+        <div class="sidebar-item" onclick="showTab('hurtige', this)">
+          <span class="icon">💬</span> Hurtige svar
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- OVERBLIK -->
+      <div class="tab-content active" id="tab-overblik">
+        <div class="page-title">Overblik — Bastian</div>
+        <div class="page-sub">Februar 2026 · TimeEnergi, variabel timepris · Aggersvoldvej 4B, Brønshøj</div>
+
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="card blue-bg">
+            <div class="card-title white">Regning</div>
+            <div class="big-num white">568,43 kr.</div>
+            <div class="num-sub white">Februar 2026 · betales 1. april</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Forbrug</div>
+            <div class="big-num">229 kWh</div>
+            <div class="num-sub">7,3 kWh per dag i gennemsnit</div>
+            <div style="margin-top:8px"><span class="chip-small green">✓ Lavt forbrug</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Gennemsnitspris</div>
+            <div class="big-num">2,48 kr.</div>
+            <div class="num-sub">Per kWh inkl. alt</div>
+            <div style="margin-top:8px"><span class="chip-small blue">Midt i feltet</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Aktivt problem</div>
+          <div style="display:flex; align-items:flex-start; gap:14px">
+            <div style="flex:1">
+              <div style="font-size:17px; font-weight:700; color:var(--blue); margin-bottom:6px">"Kunden forstår ikke sin elregning"</div>
+              <div style="font-size:14px; color:var(--text-lt); line-height:1.65; margin-bottom:14px">Kunden ser 568,43 kr. og spørger: Hvad betaler jeg egentlig for? Hvorfor er der så mange ekstra poster? Hvad er transport? Kan jeg se det i appen?</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <span class="chip-small yellow">😟 Forvirret og frustreret</span>
+                <span class="chip-small green">✓ Kan løses i ét opkald</span>
+                <span class="chip-small blue">📱 App-vejledning anbefales</span>
+              </div>
+            </div>
+            <div style="background:var(--blue-lt); border-radius:10px; padding:14px 18px; min-width:180px; flex-shrink:0">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-lt); margin-bottom:8px">Rådgiverstrategi</div>
+              <div style="font-size:13px; color:var(--blue); line-height:1.65">Forklar regningsstrukturen. Åbn appen sammen. Vis forbruget. Sæt en notifikation op.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Regningsopdeling</div>
+            <div style="margin-top:4px">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--gray-2)">
+                <span style="font-size:13px; color:var(--text-lt)">⚡ Energi</span>
+                <span style="font-size:14px; font-weight:700; color:var(--blue)">308,95 kr.</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--gray-2)">
+                <span style="font-size:13px; color:var(--text-lt)">🔌 Transport</span>
+                <span style="font-size:14px; font-weight:700; color:var(--blue)">164,75 kr.</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--gray-2)">
+                <span style="font-size:13px; color:var(--text-lt)">📋 Abonnementer</span>
+                <span style="font-size:14px; font-weight:700; color:var(--blue)">84,44 kr.</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0">
+                <span style="font-size:13px; color:var(--text-lt)">🏛️ Afgift + gebyr + moms</span>
+                <span style="font-size:14px; font-weight:700; color:var(--blue)">10,29 kr.*</span>
+              </div>
+              <div style="font-size:11px; color:var(--gray-3); margin-top:6px">* ekskl. moms 113,69 kr.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Kundeprofil</div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px">
+              <div style="display:flex; justify-content:space-between">
+                <span style="font-size:13px; color:var(--text-lt)">Aftale</span>
+                <span style="font-size:13px; font-weight:600; color:var(--text)">TimeEnergi variabel</span>
+              </div>
+              <div style="display:flex; justify-content:space-between">
+                <span style="font-size:13px; color:var(--text-lt)">Betalingsform</span>
+                <span style="font-size:13px; font-weight:600; color:var(--text)">Betalingsservice</span>
+              </div>
+              <div style="display:flex; justify-content:space-between">
+                <span style="font-size:13px; color:var(--text-lt)">Installationer</span>
+                <span style="font-size:13px; font-weight:600; color:var(--text)">Ingen registreret</span>
+              </div>
+              <div style="display:flex; justify-content:space-between">
+                <span style="font-size:13px; color:var(--text-lt)">App-status</span>
+                <span class="chip-small green" style="font-size:11px">✓ Aktiv bruger</span>
+              </div>
+              <div style="display:flex; justify-content:space-between">
+                <span style="font-size:13px; color:var(--text-lt)">Kundenr.</span>
+                <span style="font-size:13px; color:var(--text-lt)">3969150</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGNING FORKLARET -->
+      <div class="tab-content" id="tab-regning">
+        <div class="page-title">Regning forklaret</div>
+        <div class="page-sub">Alle poster oversat til klart dansk — med forklaring og indflydelsesgrad</div>
+
+        <div class="card">
+          <div class="breakdown-row">
+            <div class="br-icon">⚡</div>
+            <div>
+              <div class="br-name">Selve strømmen — 308,95 kr.</div>
+              <div class="br-explain">Forbrug på 229 kWh × 134,91 øre/kWh. Det er den del der varierer med spotprisen — og den eneste post kunden direkte kan påvirke ved at flytte forbrug til billige timer.</div>
+            </div>
+            <div class="br-amount">308,95 kr.</div>
+            <div class="br-influence yes">✓ Kan påvirkes</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="br-icon">🔌</div>
+            <div>
+              <div class="br-name">Transport — 164,75 kr.</div>
+              <div class="br-explain">Betaling til det lokale netselskab for at levere strømmen hjem til adressen via kabler og forsyningsnet. Fastsættes af netselskabet — ikke Andel. Kunden kan ikke vælge netselskab.</div>
+            </div>
+            <div class="br-amount">164,75 kr.</div>
+            <div class="br-influence no">Kan ikke påvirkes</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="br-icon">🏛️</div>
+            <div>
+              <div class="br-name">Elafgift til staten — 2,29 kr.</div>
+              <div class="br-explain">Fra januar 2026 er elafgiften faldet fra 90 øre til 1 øre per kWh. Denne post ville have kostet ca. 206 kr. i 2025 — i dag næsten ingenting. Et vigtigt samtaleemne.</div>
+            </div>
+            <div class="br-amount">2,29 kr.</div>
+            <div class="br-influence no">Kan ikke påvirkes</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="br-icon">📋</div>
+            <div>
+              <div class="br-name">Abonnementer — 84,44 kr.</div>
+              <div class="br-explain">Tre faste beløb: 19 kr. til Andel for elaftalen, 45,96 kr. til netselskabet og 19,48 kr. til Energinet. Disse betales uanset forbrug — de fylder relativt meget på en lille regning.</div>
+            </div>
+            <div class="br-amount">84,44 kr.</div>
+            <div class="br-influence partly">Delvist</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="br-icon">💳</div>
+            <div>
+              <div class="br-name">Gebyr og moms — 121,69 kr.</div>
+              <div class="br-explain">Betalingsservice-gebyr på 8 kr. (kan fjernes ved at skifte betalingsform) og 25% moms på grundbeløbet 454,74 kr. = 113,69 kr. Moms er lovpligtig og kan ikke undgås.</div>
+            </div>
+            <div class="br-amount">121,69 kr.</div>
+            <div class="br-influence partly">Delvist</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px; background:var(--blue-lt); border-color:var(--blue)">
+          <div style="font-size:13px; font-weight:700; color:var(--blue); margin-bottom:8px">💬 Sig dette til kunden</div>
+          <div style="font-size:14px; color:var(--blue); line-height:1.7; font-style:italic">"Din regning er delt i fire dele. Det du betaler for strøm er 309 kr. — det er den del du kan påvirke. Resten er transport, abonnementer og moms — det er faste poster alle betaler. Det vigtige er at elafgiften til staten er faldet dramatisk i år — den koster kun 2 kr. nu mod ca. 200 kr. sidste år."</div>
+        </div>
+      </div>
+
+      <!-- OVERSÆT REGNING -->
+      <div class="tab-content" id="tab-oversaet">
+        <div class="page-title">Oversæt regning</div>
+        <div class="page-sub">Hvad kunden ser — og hvad systemet mener</div>
+
+        <div class="translation-grid">
+          <div class="translation-side customer">
+            <div class="trans-label orange">Kundens tanker</div>
+            <div class="trans-item"><span class="bullet">•</span>"Jeg brugte 229 kWh, så hvorfor er regningen 568 kr.?"</div>
+            <div class="trans-item"><span class="bullet">•</span>"Hvorfor er der så mange ekstra poster oveni?"</div>
+            <div class="trans-item"><span class="bullet">•</span>"Er 568 kr. normalt? Er jeg blevet snydt?"</div>
+            <div class="trans-item"><span class="bullet">•</span>"Hvad er 'transport'? Jeg hentede ikke strøm noget sted."</div>
+            <div class="trans-item"><span class="bullet">•</span>"Hvad er TimeEnergi? Er det en god aftale?"</div>
+          </div>
+          <div class="translation-side system">
+            <div class="trans-label green">Systemforklaringen</div>
+            <div class="trans-item"><span class="bullet">•</span>229 kWh × variabel spotpris = 309 kr. + faste poster = 568 kr.</div>
+            <div class="trans-item"><span class="bullet">•</span>Transport (164 kr.) betales til netselskabet — ikke Andel.</div>
+            <div class="trans-item"><span class="bullet">•</span>2,48 kr./kWh er tæt på gennemsnittet for februar 2026.</div>
+            <div class="trans-item"><span class="bullet">•</span>Transport = levering via kabler og forsyningsnet til adressen.</div>
+            <div class="trans-item"><span class="bullet">•</span>TimeEnergi = spotpris time for time. Fordel ved fleksibelt forbrug.</div>
+          </div>
+        </div>
+
+        <div class="plain-explain">
+          <p>"Forestil dig at du betaler for vand: én del for selve vandet, én del for rørene der fører det hjem til dig, og et fast månedligt gebyr for at have en forbindelse. Det er præcis det din elregning gør. Strøm er vandet. Transport er rørene. Abonnementerne er den faste forbindelsesafgift."</p>
+        </div>
+      </div>
+
+      <!-- FORBRUG -->
+      <div class="tab-content" id="tab-forbrug">
+        <div class="page-title">Forbrug</div>
+        <div class="page-sub">229 kWh i februar 2026 — hvad det betyder</div>
+
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-title">Samlet forbrug</div>
+            <div class="big-num">229 kWh</div>
+            <div class="num-sub">Februar 2026 (28 dage)</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Dagligt gennemsnit</div>
+            <div class="big-num">8,2 kWh</div>
+            <div class="num-sub">per dag</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Niveau</div>
+            <div class="big-num" style="font-size:22px; padding-top:4px">Lavt</div>
+            <div class="num-sub">Typisk 1-persons lejlighed</div>
+            <div style="margin-top:8px"><span class="chip-small green">Under gennemsnit</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Hvad svarer 229 kWh til?</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px">
+            <div style="background:var(--gray-1); border-radius:8px; padding:12px">
+              <div style="font-size:22px; margin-bottom:4px">🍽️</div>
+              <div style="font-size:13px; font-weight:600; color:var(--text)">Ca. 100 opvaskemaskine-kørsler</div>
+              <div style="font-size:12px; color:var(--text-lt)">ved 60°C, 1,5 kWh/vask</div>
+            </div>
+            <div style="background:var(--gray-1); border-radius:8px; padding:12px">
+              <div style="font-size:22px; margin-bottom:4px">💡</div>
+              <div style="font-size:13px; font-weight:600; color:var(--text)">Pære tændt i 3.800 timer</div>
+              <div style="font-size:12px; color:var(--text-lt)">60W pære, svarer til 158 dage</div>
+            </div>
+            <div style="background:var(--gray-1); border-radius:8px; padding:12px">
+              <div style="font-size:22px; margin-bottom:4px">🚗</div>
+              <div style="font-size:13px; font-weight:600; color:var(--text)">Ca. 1.150 km i elbil</div>
+              <div style="font-size:12px; color:var(--text-lt)">ved 20 kWh/100 km</div>
+            </div>
+            <div style="background:var(--gray-1); border-radius:8px; padding:12px">
+              <div style="font-size:22px; margin-bottom:4px">👕</div>
+              <div style="font-size:13px; font-weight:600; color:var(--text)">Ca. 115 vaskemaskinevask</div>
+              <div style="font-size:12px; color:var(--text-lt)">ved 60°C, 2 kWh/vask</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--blue-lt); border-color:var(--blue)">
+          <div style="font-size:13px; font-weight:700; color:var(--blue); margin-bottom:8px">💬 Hvad kan kunden gøre?</div>
+          <div style="font-size:14px; color:var(--blue); line-height:1.7">Med en variabel aftale er det vigtigste at flytte forbrug til billige timer. Typisk om natten kl. 23–06 og midt på dagen kl. 11–14. Andels app viser forbrugsprognosen — kunden kan se det live i appen under "Timepriser".</div>
+        </div>
+      </div>
+
+      <!-- PRISER -->
+      <div class="tab-content" id="tab-priser">
+        <div class="page-title">Priser og aftale</div>
+        <div class="page-sub">TimeEnergi — variabel timepris forklaret</div>
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-title">Energipris i februar</div>
+            <div class="big-num">134,91 øre</div>
+            <div class="num-sub">Per kWh — gennemsnit for perioden</div>
+            <div style="margin-top:8px"><span class="chip-small blue">Midt i feltet for vinteren</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Elafgift 2026</div>
+            <div class="big-num">1 øre</div>
+            <div class="num-sub">Per kWh — faldet fra 90 øre i 2025</div>
+            <div style="margin-top:8px"><span class="chip-small green">↓ 98,9% fald</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Simuleret dagspris — eksempel</div>
+          <div style="margin-top:12px; display:flex; gap:3px; align-items:flex-end; height:80px">
+            <!-- Simplified bar chart of hourly prices -->
+            <div style="display:flex; gap:2px; align-items:flex-end; height:100%; width:100%">
+              <div style="height:30%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1" title="00-01: billig"></div>
+              <div style="height:25%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:20%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:15%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:15%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:20%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:55%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:80%; background:#FEE2E2; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:70%; background:#FEE2E2; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:50%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:35%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:25%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:20%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:25%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:40%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:60%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:90%; background:#FEE2E2; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:100%; background:#FEE2E2; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:85%; background:#FEE2E2; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:70%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:55%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:40%; background:#FEF3C7; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:30%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+              <div style="height:20%; background:#D1FAE5; border-radius:3px 3px 0 0; flex:1"></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px; color:var(--text-lt)">
+            <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+          </div>
+          <div style="display:flex; gap:16px; margin-top:10px; flex-wrap:wrap">
+            <span style="display:flex; align-items:center; gap:4px; font-size:12px; color:var(--text-lt)">
+              <span style="width:10px; height:10px; background:#D1FAE5; border-radius:2px; display:inline-block"></span> Billig
+            </span>
+            <span style="display:flex; align-items:center; gap:4px; font-size:12px; color:var(--text-lt)">
+              <span style="width:10px; height:10px; background:#FEF3C7; border-radius:2px; display:inline-block"></span> Middel
+            </span>
+            <span style="display:flex; align-items:center; gap:4px; font-size:12px; color:var(--text-lt)">
+              <span style="width:10px; height:10px; background:#FEE2E2; border-radius:2px; display:inline-block"></span> Dyr
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- APP VEJLEDNING -->
+      <div class="tab-content" id="tab-app">
+        <div class="page-title">App-vejledning</div>
+        <div class="page-sub">Guide kunden igennem appen mens I taler sammen</div>
+
+        <div class="app-tabs">
+          <div class="app-tab active" onclick="showAppTab('min-regning', this)">Min regning</div>
+          <div class="app-tab" onclick="showAppTab('mit-forbrug', this)">Mit forbrug</div>
+          <div class="app-tab" onclick="showAppTab('timepriser', this)">Timepriser</div>
+          <div class="app-tab" onclick="showAppTab('min-aftale', this)">Min aftale</div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <div class="app-panel active" id="apptab-min-regning">
+              <div class="app-screen">
+                <div class="app-screen-title">Min regning</div>
+                <div class="app-screen-sub">Februar 2026</div>
+                <div class="app-item"><span class="app-item-text">Samlet beløb</span><span class="app-item-val">568,43 kr.</span></div>
+                <div class="app-item"><span class="app-item-text">Forbrug</span><span class="app-item-val">308,95 kr.</span></div>
+                <div class="app-item"><span class="app-item-text">Transport</span><span class="app-item-val">164,75 kr.</span></div>
+                <div class="app-item"><span class="app-item-text">Betales</span><span class="app-item-val">1. april</span></div>
+                <div class="callout">👆 Tryk på en post for at se forklaring</div>
+              </div>
+            </div>
+            <div class="app-panel" id="apptab-mit-forbrug">
+              <div class="app-screen">
+                <div class="app-screen-title">Mit forbrug</div>
+                <div class="app-screen-sub">Februar · 229 kWh</div>
+                <div class="app-item"><span class="app-item-text">Uge 1</span><span class="app-item-val">58 kWh</span></div>
+                <div class="app-item"><span class="app-item-text">Uge 2</span><span class="app-item-val">62 kWh</span></div>
+                <div class="app-item"><span class="app-item-text">Uge 3</span><span class="app-item-val">55 kWh</span></div>
+                <div class="app-item"><span class="app-item-text">Uge 4</span><span class="app-item-val">54 kWh</span></div>
+                <div class="callout">👆 Tryk på en uge for time-for-time visning</div>
+              </div>
+            </div>
+            <div class="app-panel" id="apptab-timepriser">
+              <div class="app-screen">
+                <div class="app-screen-title">Timepriser</div>
+                <div class="app-screen-sub">I dag · Billigst kl. 02–06 og 12–14</div>
+                <div class="app-item"><span class="app-item-text">00–06 · Billig</span><span class="app-item-val" style="color:#2ECC9A">0,82 kr./kWh</span></div>
+                <div class="app-item"><span class="app-item-text">07–09 · Dyr</span><span class="app-item-val" style="color:#EF4444">2,41 kr./kWh</span></div>
+                <div class="app-item"><span class="app-item-text">12–14 · Billig</span><span class="app-item-val" style="color:#2ECC9A">0,94 kr./kWh</span></div>
+                <div class="app-item"><span class="app-item-text">17–19 · Dyr</span><span class="app-item-val" style="color:#EF4444">2,68 kr./kWh</span></div>
+                <div class="callout">👆 Sæt en alarm for billige timer</div>
+              </div>
+            </div>
+            <div class="app-panel" id="apptab-min-aftale">
+              <div class="app-screen">
+                <div class="app-screen-title">Min aftale</div>
+                <div class="app-screen-sub">TimeEnergi · Variabel timepris</div>
+                <div class="app-item"><span class="app-item-text">Aftaletype</span><span class="app-item-val">Variabel</span></div>
+                <div class="app-item"><span class="app-item-text">Tillæg</span><span class="app-item-val">19,5 øre/kWh</span></div>
+                <div class="app-item"><span class="app-item-text">Abonnement</span><span class="app-item-val">19 kr./md.</span></div>
+                <div class="app-item"><span class="app-item-text">Oprettet</span><span class="app-item-val">Aktiv</span></div>
+                <div class="callout">👆 Tryk for at se aftalebetingelser</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Vejledning til rådgiver</div>
+              <div id="app-guide-text" style="font-size:14px; color:var(--text-lt); line-height:1.7">
+                Bed kunden åbne appen og gå til "Min regning". Vis dem at beløbet er opdelt i poster. Tryk på "Transport" sammen og forklar at det er netselskabets del — ikke Andels. Afslut med: "Kan du se det nu giver mening?"
+              </div>
+              <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--gray-2)">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-lt); margin-bottom:8px">Næste trin i appen</div>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                  <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--blue)">
+                    <span style="width:20px; height:20px; background:var(--blue); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0">1</span>
+                    Åbn "Min regning" og find totalbeløbet
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--blue)">
+                    <span style="width:20px; height:20px; background:var(--blue); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0">2</span>
+                    Tryk på "Transport" og læs forklaringen
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--blue)">
+                    <span style="width:20px; height:20px; background:var(--blue); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0">3</span>
+                    Gå til "Timepriser" og se dagens prisoversigt
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--blue)">
+                    <span style="width:20px; height:20px; background:var(--blue); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0">4</span>
+                    Sæt notifikation til billigste timer
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÆSTE HANDLING -->
+      <div class="tab-content" id="tab-naeste">
+        <div class="page-title">Næste bedste handling</div>
+        <div class="page-sub">Hvad skal du gøre nu — og hvorfor det hjælper</div>
+
+        <div class="action-item">
+          <div class="action-num">1</div>
+          <div>
+            <div class="action-title">Forklar regningsstrukturen mundtligt</div>
+            <div class="action-desc">Brug vand-analogien: strøm er vandet, transport er rørene, abonnement er den faste forbindelsesafgift. Kunden forstår det på 30 sekunder.</div>
+            <div class="action-meta">
+              <span class="chip-small green">Høj kundeværdi</span>
+              <span class="chip-small blue">Reducerer gentagen kontakt</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num">2</div>
+          <div>
+            <div class="action-title">Åbn appen sammen under opkaldet</div>
+            <div class="action-desc">Bed kunden åbne appen og gå til "Min regning". Vis at posten "Transport" er forklaret direkte i appen. Kunden oplever selvbetjening i realtid.</div>
+            <div class="action-meta">
+              <span class="chip-small green">Øger app-brug</span>
+              <span class="chip-small blue">Selvbetjeningseffekt</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num">3</div>
+          <div>
+            <div class="action-title">Nævn elafgiftsfaldet i 2026</div>
+            <div class="action-desc">Kundens regning er ca. 200 kr. billigere om måneden end i 2025 på grund af afgiftsfald. Det er et konkret positivt punkt i samtalen — og det skaber troværdighed.</div>
+            <div class="action-meta">
+              <span class="chip-small yellow">Godt samtalepunkt</span>
+              <span class="chip-small green">Skaber tillid</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num">4</div>
+          <div>
+            <div class="action-title">Forklar TimeEnergi-fordelen</div>
+            <div class="action-desc">Med variabel pris kan kunden spare ved at flytte forbrug til billige timer. Nøgletidspunkterne er natte-ladning (23–06) og middag (11–14). Andels app viser det live.</div>
+            <div class="action-meta">
+              <span class="chip-small blue">Aktiverer app-brug</span>
+              <span class="chip-small green">Konkret besparelsesmulighed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num">5</div>
+          <div>
+            <div class="action-title">Send opfølgning efter opkaldet</div>
+            <div class="action-desc">En kort besked med de tre vigtigste pointer fra samtalen. Kunden har noget at kigge på bagefter — og gentagen kontakt undgås.</div>
+            <div class="action-meta">
+              <span class="chip-small yellow">Reducerer gentaget kontakt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATRIX -->
+      <div class="tab-content" id="tab-matrix">
+        <div class="page-title">Hvad kan kunden styre?</div>
+        <div class="page-sub">Et enkelt overblik over indflydelsesgraden på hver post</div>
+
+        <div class="card">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Post</th>
+                <th>Kan styre direkte</th>
+                <th>Kan styre delvist</th>
+                <th>Kan ikke styre</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>⚡ Energiforbrug</td>
+                <td><span class="m-yes">✓ Ja</span></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>📈 Variabel energipris</td>
+                <td>—</td>
+                <td><span class="m-partly">~ Delvist</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>🔌 Transport</td>
+                <td>—</td>
+                <td>—</td>
+                <td><span class="m-no">✗ Nej</span></td>
+              </tr>
+              <tr>
+                <td>🏛️ Elafgift til staten</td>
+                <td>—</td>
+                <td>—</td>
+                <td><span class="m-no">✗ Nej</span></td>
+              </tr>
+              <tr>
+                <td>📋 Abonnement Andel</td>
+                <td>—</td>
+                <td><span class="m-partly">~ Via aftaleskift</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>📋 Abonnement netselskab</td>
+                <td>—</td>
+                <td>—</td>
+                <td><span class="m-no">✗ Nej</span></td>
+              </tr>
+              <tr>
+                <td>💳 Betalingsgebyr</td>
+                <td><span class="m-yes">✓ Ja (skift form)</span></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>📊 Moms</td>
+                <td>—</td>
+                <td>—</td>
+                <td><span class="m-no">✗ Nej</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:16px; background:var(--blue-lt); border-color:var(--blue)">
+          <div style="font-size:13px; color:var(--blue); line-height:1.7">
+            <strong>Konklusion:</strong> Kunden kan reelt kun påvirke forbrug og valg af forbrugstidspunkt — alt andet er enten lovpligtigt eller fastsat af tredjepart. Det er vigtigt at sige det direkte: "Der er to ting du kan gøre noget ved. Resten er faste poster alle betaler."
+          </div>
+        </div>
+      </div>
+
+      <!-- TIDSLINJE -->
+      <div class="tab-content" id="tab-tidslinje">
+        <div class="page-title">Kunderejsen</div>
+        <div class="page-sub">Fra regning genereret til problem løst</div>
+
+        <div class="card">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">12. marts 2026</div>
+                <div class="tl-title">Regning genereret</div>
+                <div class="tl-sub">568,43 kr. for februar. Sendt via e-mail og tilgængelig i appen.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">13. marts</div>
+                <div class="tl-title">Kunden åbner appen</div>
+                <div class="tl-sub">Ser totalbeløbet. Forstår ikke opdeling af poster.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">15. marts</div>
+                <div class="tl-title">Kunden ringer til kundeservice</div>
+                <div class="tl-sub">"Jeg forstår ikke hvad jeg betaler for." Frustreret men ikke vred.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot now"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">Nu · Aktiv sag</div>
+                <div class="tl-title">Rådgiver vejleder i appen</div>
+                <div class="tl-sub">Forklarer regningsstruktur og åbner appen sammen med kunden.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot next"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">Efter opkald</div>
+                <div class="tl-title">Opfølgende besked sendes</div>
+                <div class="tl-sub">De tre vigtigste pointer fra samtalen. Kunden har noget at kigge på bagefter.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot next"></div></div>
+              <div class="tl-body">
+                <div class="tl-time">Fremover</div>
+                <div class="tl-title">Kunden bruger appen selvstændigt</div>
+                <div class="tl-sub">Gentagen kontakt undgås. Kunden er selvbetjent.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDSIGT -->
+      <div class="tab-content" id="tab-indsigt">
+        <div class="page-title">Organisatorisk læring</div>
+        <div class="page-sub">Hvad denne sag fortæller om kommunikation, produkt og selvbetjening</div>
+
+        <div class="insight-grid">
+          <div class="insight-card">
+            <div class="insight-icon">✍️</div>
+            <div class="insight-label">Kommunikation</div>
+            <div class="insight-text">Kunden forstår ikke regningens opbygning — selv efter at have modtaget den. Regningen kommunikerer fakta, ikke forståelse. Transportsposten er den største kilde til forvirring og bør forklares bedre direkte i regningen.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">📱</div>
+            <div class="insight-label">Selvbetjening</div>
+            <div class="insight-text">Kunden åbnede appen men fandt ikke svaret. Appen har data — men mangler fortolkning. En "Forstå din regning"-funktion direkte i regningsvisningen ville reducere denne type kontakt markant.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">🛠️</div>
+            <div class="insight-label">Produkt</div>
+            <div class="insight-text">Prototypekonceptet "Tal med din elregning" adresserer præcis dette: en samtalebaseret grænseflade til regningen i stedet for et statisk tal. Kundens spørgsmål er forudsigelige og kan svares automatisk.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">🧾</div>
+            <div class="insight-label">Regnings-UX</div>
+            <div class="insight-text">Transportposten (164 kr.) koster næsten det samme som selve strømmen — men kunden har ingen kontekst. En simpel annotation — "Dette bestemmes af dit netselskab, ikke Andel" — ville fjerne den mest udbredte misforståelse.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px; background:var(--blue); border-color:var(--blue)">
+          <div style="font-size:13px; font-weight:700; color:rgba(255,255,255,0.6); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.8px">Kerneindsigt</div>
+          <div style="font-size:16px; font-weight:700; color:white; line-height:1.6">"Kundeservice er ikke bare support. Det er indsigt. Hver samtale rummer information om hvad der mangler i kommunikation, produkt og selvbetjening."</div>
+          <div style="font-size:13px; color:rgba(255,255,255,0.5); margin-top:8px">— Baseret på medlyt-observation, Andel Energi kundeservice</div>
+        </div>
+      </div>
+
+      <!-- HURTIGE SVAR -->
+      <div class="tab-content" id="tab-hurtige">
+        <div class="page-title">Hurtige svar</div>
+        <div class="page-sub">60+ svar på de mest stillede spørgsmål — med kundesvar og teknisk baggrund</div>
+
+        <div class="faq-search-wrap">
+          <span class="faq-search-icon">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <circle cx="5.5" cy="5.5" r="4" stroke="#94A3B8" stroke-width="1.3"/>
+              <path d="M9 9L11.5 11.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input class="faq-search" id="faq-search-input" type="text" placeholder="Søg i spørgsmål..." oninput="filterFaq(this.value)"/>
+        </div>
+
+        <div id="faq-container">
+
+          <!-- REGNING OG POSTER -->
+          <div class="faq-category">Regning og poster</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad betaler jeg egentlig for på min elregning? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Din regning er delt i fire dele: selve strømmen, transport (levering hjem til dig), faste abonnementer og moms. Hvert element har sin egen forklaring."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Energidelen er spotpris + tillæg. Transportdelen fastsættes af netselskabet (Radius). Abonnementer dækker adgang til net og systembalancering. Moms er 25% af grundbeløbet.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Er 568 kr. en normal elregning? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"568 kr. for 229 kWh er et normalt niveau for en lejlighed med variabel aftale i februar. Gennemsnitsprisen på 2,48 kr./kWh er tæt på landsgennemsnittet."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">229 kWh er lavt forbrug (lejlighed uden varmepumpe/elbil). Faste poster (transport + abonnementer) fylder relativt meget på en lille regning — det er altid tilfældet.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvorfor er der så mange poster på regningen? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"El er ikke bare strøm — det er et helt system. Du betaler til producenten, til kabelnettet, til systemoperatøren og til staten. Alle disse poster er reguleret ved lov."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Elmarkedet er opdelt i handelsleddet (Andel), netleddet (Radius) og systemleddet (Energinet). Hver aktør fakturerer sin del — Andel samler det på ét dokument for kundens skyld.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvorfor stiger min elregning? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Elprisen afhænger af vejret og markedet. Kolde måneder med lidt vind = dyrere el. Men 2026 er faktisk billigere end 2025 fordi elafgiften faldt markant fra januar."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Priserne drives af Nordpool-spotprisen, som varierer med produktion og efterspørgsel. Elafgiften faldt fra 90 øre til 1 øre/kWh i 2026 — en besparelse på ca. 200 kr./md. for gennemsnitshustanden.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er moms og kan jeg undgå den? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Moms er 25% oven på alt det andet — det er lovpligtigt og gælder alle varer og ydelser i Danmark. Ingen kan slippe for det."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Moms beregnes af grundbeløbet (energi + transport + abonnementer + gebyr). Den udgør en stor andel af slutprisen — på en regning á 568 kr. er 113,69 kr. moms.</div></div>
+            </div>
+          </div>
+
+          <!-- TRANSPORT OG NETSELSKAB -->
+          <div class="faq-category">Transport og netselskab</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er "transport" på elregningen? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Transport er det du betaler for at strømmen fysisk kører hen til dit hjem via kabler og forsyningsnet. Tænk på det som rørsystemet der leverer vand — du betaler for rørene, ikke kun vandet."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Transportprisen fastsættes af netselskabet (Radius) og reguleres af Forsyningstilsynet. Den inkluderer nettarif, systemtarif og netabonnement. Kunden kan ikke vælge et andet netselskab.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad hedder det lokale netselskab? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Dit lokale netselskab hedder Radius — de ejer og vedligeholder kablerne i Storkøbenhavn og Nordsjælland. De bestemmer hvad transport koster, men Andel opkræver det for dem."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Radius er en del af Ørsted-koncernen og dækker Sjælland og øerne. De fastsætter transporttariffer inden for rammer godkendt af Forsyningstilsynet. Bastians adresse (Brønshøj 2700) er i Radius' forsyningsområde.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Kan jeg vælge et billigere netselskab? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Nej — netselskaber er lokale monopoler. Radius er dit fordi de ejer kablerne i dit område. Det svarer til at du ikke kan vælge et andet vandselskab. Men du kan frit vælge elhandler."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Netselskaber har eksklusiv ret til at drive elnettet i et geografisk område. Det er reguleret ved elforsyningsloven. Kunden kan frit vælge elhandler (handelsleddet) men ikke netoperatør.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er nettariffen og varierer den? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Nettariffen er en del af transportprisen og varierer over dagen. Det er billigere at bruge strøm om natten fordi nettet er mindre belastet. Det er én ekstra grund til at lægge vask og ladning til om natten."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Radius opdeler tariffen i tre zoner: høj (07–09, 17–20), lav (resten af hverdagen), nat (22–06). Den spidsbelastningstid-afhængige tarif er vedtaget for at reducere belastningstoppe i nettet.</div></div>
+            </div>
+          </div>
+
+          <!-- SPOTPRIS OG AFTALETYPER -->
+          <div class="faq-category">Spotpris og aftaletyper</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er TimeEnergi og variabel aftale? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"TimeEnergi betyder at du betaler elprisen time for time — som den er på markedet. Nogle timer er billige, andre er dyre. Med appen kan du se hvornår det er billigst og planlægge din strømbrug."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Produktet er baseret på Nordpool Day-Ahead-spotprisen (DK2) + Andels tillæg. Prisen sættes kl. 13 for næste dag. Kunden betaler spotpris + fast tillæg per kWh + månedligt abonnement.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er Nordpool og spotprisen? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Nordpool er en europæisk elbørs — en markedsplads hvor producenter og forhandlere køber og sælger strøm. Prisen aftales for 24 timer ad gangen og svinger afhængigt af vind, sol og efterspørgsel."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Day-Ahead-markedet på Nordpool fastsætter timepriserne for næste dag kl. 13. Priserne publiceres som DK1 (Jylland/Fyn) og DK2 (Sjælland/øerne). Intraday-justeringer sker løbende.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er DK1 og DK2? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Danmark er delt i to prisområder på elmarkedet: DK1 er Jylland og Fyn, DK2 er Sjælland og øerne. Bastian er i DK2. Priserne er normalt lidt højere i DK2 fordi der er mindre vindkraft."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Priszoner bestemmes af transmissionskapaciteten mellem områderne. Begrænsede kabelforbindelser over Storebælt kan skabe prisforskelle. DK2 importerer i perioder fra DK1 og Sverige.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Er variabel pris bedre end fast pris? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Variabel pris er billigst over tid hvis du kan flytte forbrug til billige timer. Fast pris giver forudsigelighed og ro. Det kommer an på om du er fleksibel — og om du vil bruge appen aktivt."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Historisk har variabel pris over 5+ år ligget under fast pris i gennemsnit. Fast pris indbefatter en risikopræmie. Dog kan korte perioder (prischok) favorisere fast pris.</div></div>
+            </div>
+          </div>
+
+          <!-- AFGIFTER -->
+          <div class="faq-category">Afgifter og politiske ændringer</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er elafgiften og hvad skete der i 2026? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Elafgiften er en statsafgift oven på din strøm. I 2025 var den ca. 90 øre per kWh — fra januar 2026 faldt den til 1 øre. Det betyder at din regning er ca. 200 kr. billigere om måneden end for et år siden."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Nedsættelsen af elafgiften (lov nr. 755 af 13. juni 2023, ikrafttræden 1. jan. 2026) er en politisk beslutning for at fremme elektrificering af transport og varme. Fra 90,18 øre til 1 øre/kWh.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er PSO-afgiften? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"PSO-afgiften fandtes ikke længere — den blev afskaffet i 2022. Den dækkede tilskud til vedvarende energi. I dag finansieres tilskud til grøn energi over finansloven i stedet."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">PSO (Public Service Obligation) var en opkrævning til VE-tilskud. Den er udfaset og erstattet af statslig finansiering. Energinets bidrag på regningen dækker systemydelser — ikke VE-tilskud.</div></div>
+            </div>
+          </div>
+
+          <!-- ABONNEMENTER OG GEBYRER -->
+          <div class="faq-category">Abonnementer og gebyrer</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er Energinets abonnement? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Energinet er den statsejede virksomhed der sørger for at der altid er strøm i stikkontakten — de balancerer udbud og efterspørgsel i hele landet i realtid. Alle betaler til dem."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Energinet driver transmissionsnettet (132/150/400 kV) og varetager systemansvar. Bidraget er fastsat af Forsyningstilsynet og er ens for alle kunder uanset elhandler.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Kan jeg undgå betalingsservicegebyret? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Ja — du kan slippe for de 8 kr./md. ved at skifte til e-faktura med betalingslink. Ring til Andels kundeservice eller gør det på Min Side, så ordner de det."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Betalingsservicegebyret dækker PBS-omkostninger. E-faktura-betalingslink er gebyrfrit. Kunden skal aktivt anmode om skift af betalingsform — det sker ikke automatisk.</div></div>
+            </div>
+          </div>
+
+          <!-- BESPARELSER OG TIDSPUNKTER -->
+          <div class="faq-category">Besparelser og gode tidspunkter</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvornår er det billigst at bruge strøm? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Typisk om natten (23–06) og midt på dagen (11–14). De dyreste timer er 07–09 og 17–19 — morgenmyldretid og eftermiddagsmyldretid. Andels app viser præcis hvilke timer der er billigst i morgen."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">To faktorer samler sig: lav nettarif (nat og middag) og lav spotpris (nat og solrige middage). DK2-spotprisen offentliggøres kl. 13 for næste dag. Kunden bør se priserne om aftenen.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er vampirstrøm og kan jeg spare på det? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Vampirstrøm er det strøm apparater trækker selvom du tror de er slukket — TV, konsol, ladere. Det kan udgøre 5–15% af din elregning. En strømskinne med afbryder er den nemmeste løsning."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Standby-forbrug: TV 1–3W, gaming-konsol 0,5–8W, lader 0–2W. Opskaleret over tid og husstand er det reelt mærkbart. AMS-måler kan afsløre uforklarligt grundforbrug.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er de bedste tidspunkter til vask og opvask? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Sæt dem til at starte kl. 23. De fleste vaskemaskiner og opvaskemaskiner har en forsinkelsesfunktion — brug den. Det kan spare 20–30% på energidelen af disse vaske."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Vaskemaskine: 1,5–2,5 kWh/vask. Opvasker: 1,0–1,5 kWh/vask. 20 vaske/md. = 30–50 kWh. Flyttes til natten (typisk 30–40% billigere) = 9–20 kr./md. i besparelse.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Kan jeg spare ved at have en elbil? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Med TimeEnergi og natladning af elbil betaler du spotpris om natten — ofte 50–90 øre/kWh inkl. nettarif. Sæt laderen til at starte kl. 23 og slut senest kl. 06. Det er langt billigere end dagtimerne."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">En elbil bruger 15–25 kWh/100 km. 10.000 km/år = 1.500–2.500 kWh. Natten er typisk 30–60% billigere end morgenmyldretid. Wallbox-lader (7–11 kW) anbefales for hurtig og effektiv hjemmeladning.</div></div>
+            </div>
+          </div>
+
+          <!-- FORBRUG OG APPARATER -->
+          <div class="faq-category">Forbrug og apparater</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad bruger mit køleskab og fryser? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Et moderne køleskab-fryser bruger 200–350 kWh om året — ca. 20–30 kr./md. Tip: Sæt køleskabet til 4°C og fryseren til -18°C. Koldere er spild af strøm og koster penge."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Ældre køleskabe (pre-2010) kan bruge 2–4x mere end moderne A-mærkede modeller. Dårlige gummilister og placering ved varmekilde øger forbruget. Kørende kontinuerligt og kan ikke flyttes til billige timer.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad bruger en varmepumpe i strøm? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"En varmepumpe bruger 3.000–10.000 kWh om året afhængigt af huset og vejret. Det er meget — men det er stadig billigere end gas eller fjernvarme for de fleste. Og det kan optimeres med TimeEnergi."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">COP (Coefficient of Performance) angiver effektiviteten: COP 3 = 3 kWh varme per 1 kWh el. Luft-til-vand: typisk COP 2,5–4. Intelligent termostat kan oplade varmt brugsvand og gulvvarme i billige timer.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er et typisk dansk husholdningsforbrug? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"En typisk dansk husstand bruger ca. 4.000 kWh om året — ca. 333 kWh per måned. En lejlighed uden varmepumpe bruger typisk 1.500–2.500 kWh/år. 229 kWh på en måned er lavt."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Gennemsnit: 4.000 kWh/år (Danmarks Statistik). Enfamiliehus med varmepumpe: 8.000–15.000 kWh/år. Lejlighed med fjernvarme: 1.500–2.500 kWh/år. Elbil tilfører typisk 1.500–2.500 kWh/år.</div></div>
+            </div>
+          </div>
+
+          <!-- SOLCELLER OG BATTERI -->
+          <div class="faq-category">Solceller og hjemmebatteri</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Kan jeg sælge strøm tilbage til nettet med solceller? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Ja — har du solceller sælger du overskudsstrøm til spotprisen. Andel afregner det og du modtager en kreditnota. Kontakt Andel for at sætte nettoafregning op."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Nettoafregning sker via Radius' måler. Solstrøm sælges til timespotprisen (DK2). Anlæg under 50 kW er berettiget til årsnettoafregning. Kunden skal anmelde anlægget til Radius og Andel.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er et hjemmebatteri og giver det mening? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Et hjemmebatteri lagrer billig strøm og frigiver den når det er dyrt. Det giver mening hvis du har solceller. Uden solceller er tilbagebetalingstiden lang — men teknologien udvikler sig hurtigt."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Kapacitet: 5–15 kWh. Pris: 40.000–100.000 kr. inkl. installation. Tilbagebetalingstid uden solceller: 15–20 år. Med solceller: 10–14 år. Tesla Powerwall, SolarEdge og Huawei er markedsledere i DK.</div></div>
+            </div>
+          </div>
+
+          <!-- APP OG SELVBETJENING -->
+          <div class="faq-category">App og selvbetjening</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad kan jeg se i Andels app? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"I appen kan du se din aktuelle regning, dit forbrug time for time, dagens og morgendagens elpriser og din aftale. Du kan også sætte en alarm der viser dig hvornår strøm er billigst."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">App: "Andel Energi" i App Store / Google Play. Forbrugsdata er typisk 24 timer forsinkede (AMS-data fra Radius). Timepriser opdateres dagligt kl. ~13:30. Min Side: andel.dk/minside</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvordan sætter jeg en prisalarm i appen? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Gå til 'Timepriser' i appen og tryk 'Sæt alarm'. Vælg et prisniveau — f.eks. under 1 kr./kWh. Appen sender en notifikation når det er billigt. Perfekt til at vide hvornår du skal starte opvasken."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Prisalarmer er baseret på Andels timprisberegning inkl. tillæg og moms. Notifikationer kræver pushnotifikationer aktiveret på telefonen. Opdateres dagligt ca. kl. 13:30.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvornår kan jeg se morgendagens priser? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Morgendagens timepriser vises i Andels app fra ca. kl. 13:30. Nordpool offentliggør priserne for næste dag kl. 13 — Andel beregner og viser dem kort efter. Tjek aftenen inden du planlægger vask."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Nordpool Day-Ahead-auktion lukker kl. 12:00 CET. Resultater offentliggøres ca. kl. 13:00. Andel henter data og beregner kundepriser (inkl. tillæg, nettarif og moms) til visning i appen.</div></div>
+            </div>
+          </div>
+
+          <!-- FLYTNING OG AFTALE -->
+          <div class="faq-category">Flytning og aftaleændringer</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad gør jeg når jeg skal flytte? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Anmeld flytning til Andel på Min Side eller ring til kundeservice — helst en uge inden. Opgiv præcis indflytningsdato. Andel klarer resten og orienterer Radius."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Flytningsanmeldelse sker via Datahub (Energinets system). Andel koordinerer med Radius om leveringsstart/-stop. Kunden er ansvarlig for el fra overtagelsesdatoen — også i tomgangsperioder.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Kan jeg skifte til et andet elselskab? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Ja — du kan frit skifte elhandler. Skiftet tager ca. 14 dage og sker uden afbrydelse. Sammenlign priser på elpris.dk. Husk at kigge på både kWh-pris og månedligt abonnement."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Skift sker via Datahub. Opsigelsesvarsel: 1–3 måneder afhængigt af aftale. Check bindingsperiode på Min Side. Elpris.dk (Forsyningstilsynets portal) sammenligner alle godkendte elhandlere.</div></div>
+            </div>
+          </div>
+
+          <!-- STRØMAFBRYDELSE OG KONTAKT -->
+          <div class="faq-category">Strømprobemer og kontakt</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Strømmen er gået — hvem ringer jeg til? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Ring til Radius fejlmelding: 72 10 80 20 — de er åbne 24 timer. Andel leverer selve elaftalen, men den fysiske levering er Radius' ansvar. Du kan også se driftsforstyrrelser på radius-elnet.dk."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Leveringspligten (elforsyningsloven) påhviler netselskabet — ikke elhandleren. Andel kan registrere henvendelsen men har ikke tekniske værktøjer til at løse netfejl. Viderestil til Radius.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvordan klager jeg over min regning? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Kontakt Andels kundeservice på 70 10 70 10 med dit regningsnummer. Finder I ikke en løsning, kan du klage til Forbrugerklagenævnet (borger.dk) eller Energiklagenævnet (ekn.dk)."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Andel har 4 ugers tilbagebetalingsfrist ved dokumenterede fejlopkrævninger. Energiklagenævnet behandler sager om leveringspligtige ydelser. Forbrugerklagenævnet behandler handelssager.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er Andels kundeservicenummer? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Andels kundeservice: 70 10 70 10, hverdage 8–18, lørdag 9–14. Du kan også chatte på Min Side eller sende en besked i appen. Bestil tilbagekald hvis du ikke vil vente."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">Kontakt: tlf. 70 10 70 10, e-mail via andel.dk/kontakt. Min Side: andel.dk/minside. Radius fejlmelding: 72 10 80 20 (24 timer). Energinet: 70 10 22 44.</div></div>
+            </div>
+          </div>
+
+          <!-- ELMÅLER OG DATA -->
+          <div class="faq-category">Elmåler og forbrugsdata</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er en AMS-måler? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"AMS-måleren er din nye intelligente elmåler — den sender automatisk dine forbrugsdata til Radius time for time. Du behøver ikke aflæse selv. Dine data kan ses i appen med ca. 24 timers forsinkelse."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">AMS (Advanced Metering System) er påbudt i alle danske boliger siden 2020. Data sendes via mobilnet (GSM) til Radius og deles via Datahub. Andel henter data herfra til app og fakturering.</div></div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Hvad er et EAN-nummer? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"EAN-nummeret er en 18-cifret kode der identificerer præcis din elinstallation. Du skal bruge det hvis du skifter elselskab eller anmelder flytning. Det står på din regning eller på Min Side."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">EAN (European Article Number) bruges i Datahub til at identificere forbrugssteder entydigt. Formatet er 18 cifre startende med 5790. Bruges ved leverandørskift og flytningsprocesser.</div></div>
+            </div>
+          </div>
+
+          <!-- GRØN ENERGI -->
+          <div class="faq-category">Grøn energi og miljø</div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">Er Andels strøm grøn? <span class="faq-chevron">▼</span></div>
+            <div class="faq-body">
+              <div class="faq-til-kunden"><div class="faq-til-kunden-label">Til kunden</div><div class="faq-til-kunden-text">"Andel tilbyder strøm med garanti for at den stammer fra vedvarende energikilder som vind og sol. Det dokumenteres via certifikater. Den fysiske strøm er den samme som alle andres — men papirerne sikrer at grøn strøm er produceret."</div></div>
+              <div class="faq-teknisk"><div class="faq-teknisk-label">Teknisk baggrund</div><div class="faq-teknisk-text">GO-certifikater (Guarantees of Origin) udstedes per produceret MWh vedvarende energi og annulleres mod kundernes forbrug. Reguleret af Energistyrelsen. CO2-aftryk ved VE: under 20 g CO2/kWh.</div></div>
+            </div>
+          </div>
+
+        </div><!-- /faq-container -->
+      </div>
+      <!-- /HURTIGE SVAR -->
+
+    </div><!-- /main-content -->
+  </div><!-- /body-wrap -->
+
+  <script>
+    function showTab(id, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function showAppTab(id, el) {
+      document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.app-panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('apptab-' + id).classList.add('active');
+
+      const guides = {
+        'min-regning': 'Bed kunden åbne appen og gå til "Min regning". Vis dem at beløbet er opdelt i poster. Tryk på "Transport" sammen og forklar at det er netselskabets del — ikke Andels.',
+        'mit-forbrug': 'Gå til "Mit forbrug" for at se ugeforbruget. Tryk på en uge for at se forbrug time for time. Spørg kunden: "Kan du se hvornår du brugte mest?"',
+        'timepriser': 'Åbn "Timepriser" og vis de grønne og røde timer. Forklar at grøn = billig, rød = dyr. Spørg: "Hvornår lader du normalt telefonen eller kører opvask?"',
+        'min-aftale': 'Under "Min aftale" kan kunden se alle detaljer om TimeEnergi. Forklar at variabel pris er en fordel hvis man kan flytte forbrug til billige timer.'
+      };
+      document.getElementById('app-guide-text').textContent = guides[id];
+    }
+
+    function toggleFaq(el) {
+      const item = el.closest('.faq-item');
+      item.classList.toggle('open');
+    }
+
+    function filterFaq(query) {
+      const q = query.toLowerCase().trim();
+      const items = document.querySelectorAll('#faq-container .faq-item');
+      const categories = document.querySelectorAll('#faq-container .faq-category');
+
+      if (!q) {
+        items.forEach(i => i.style.display = '');
+        categories.forEach(c => c.style.display = '');
+        return;
+      }
+
+      categories.forEach(cat => {
+        // Collect all items until next category
+        let sibling = cat.nextElementSibling;
+        let anyVisible = false;
+        while (sibling && !sibling.classList.contains('faq-category')) {
+          if (sibling.classList.contains('faq-item')) {
+            const text = sibling.textContent.toLowerCase();
+            if (text.includes(q)) {
+              sibling.style.display = '';
+              anyVisible = true;
+            } else {
+              sibling.style.display = 'none';
+            }
+          }
+          sibling = sibling.nextElementSibling;
+        }
+        cat.style.display = anyVisible ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

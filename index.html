@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andel Energi — Digitale Prototyper</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #1B2E4B;
+      --blue-mid:#2A4570;
+      --blue-lt: #E8EEF7;
+      --accent:  #4A90D9;
+      --green:   #2ECC9A;
+      --white:   #FFFFFF;
+      --gray-1:  #F4F6FA;
+      --gray-2:  #E2E8F0;
+      --gray-3:  #94A3B8;
+      --text:    #1A202C;
+      --text-lt: #64748B;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--gray-1);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--blue);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-mark svg { width: 18px; height: 18px; }
+    .logo-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.2px;
+    }
+    .logo-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 400;
+    }
+    .nav-tag {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--blue);
+      padding: 72px 40px 80px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.15;
+      letter-spacing: -1px;
+      max-width: 640px;
+      margin: 0 auto 16px;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p {
+      font-size: 17px;
+      color: rgba(255,255,255,0.65);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+    }
+    .hero-meta-item .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* CARDS */
+    .cards-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 64px 24px 80px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-lt);
+      margin-bottom: 28px;
+      padding-left: 2px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+    }
+
+    .card-thumb {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-thumb.blue   { background: linear-gradient(135deg, #1B2E4B 0%, #2A4570 100%); }
+    .card-thumb.teal   { background: linear-gradient(135deg, #0F4C75 0%, #1B6CA8 100%); }
+    .card-thumb.slate  { background: linear-gradient(135deg, #1A3A5C 0%, #243B55 100%); }
+
+    .thumb-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .card-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.9);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 20px;
+    }
+    .card-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: var(--green);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .card-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+    .card-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-lt);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-lt);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--blue);
+      background: var(--blue-lt);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .card-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-2);
+    }
+    .cta-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+    .cta-arrow {
+      width: 32px; height: 32px;
+      background: var(--blue-lt);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .card:hover .cta-arrow { background: var(--blue); }
+    .card:hover .cta-arrow svg path { stroke: white; }
+
+    /* CONTEXT */
+    .context-section {
+      background: var(--white);
+      border-top: 1px solid var(--gray-2);
+      padding: 48px 24px;
+    }
+    .context-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .context-block h3 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-lt);
+      margin-bottom: 10px;
+    }
+    .context-block p {
+      font-size: 14px;
+      color: var(--text-lt);
+      line-height: 1.65;
+    }
+    .insight-box {
+      background: var(--blue-lt);
+      border-left: 3px solid var(--blue);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+    }
+    .insight-box p {
+      font-size: 14px;
+      color: var(--blue);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--blue);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: gap;
+    }
+    footer p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+    footer a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      font-size: 12px;
+    }
+    footer a:hover { color: rgba(255,255,255,0.7); }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 20px; }
+      .hero { padding: 48px 20px 56px; }
+      .context-inner { grid-template-columns: 1fr; gap: 24px; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 18 18" fill="none">
+          <path d="M9 2L15 14H3L9 2Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Andel Energi</div>
+        <div class="logo-sub">Digitale prototyper</div>
+      </div>
+    </a>
+    <div style="text-align:right; line-height:1.5">
+      <div style="font-size:12px; font-weight:600; color:rgba(255,255,255,0.8)">Lavet af Bastian Kjar 2026</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.45)">bastiankjar@gmail.com · 26 23 79 45</div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Tre koncepter · Ét argument</div>
+    <h1>Energi skal føles <span>enkelt</span></h1>
+    <p>Tre digitale prototyper der oversætter kompleks energi til klare valg — og viser hvad Andel Energi kan blive i menneskers hverdag.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="dot"></div>Bygget til uopfordret ansøgning</div>
+      <div class="hero-meta-item"><div class="dot"></div>Klikbare prototyper</div>
+      <div class="hero-meta-item"><div class="dot"></div>Baseret på rigtig regning</div>
+    </div>
+  </div>
+
+  <div class="cards-section">
+    <div class="section-label">Vælg en prototype</div>
+    <div class="cards-grid">
+
+      <!-- KORT A -->
+      <a href="svigerfar-testen.html" class="card">
+        <div class="card-thumb blue">
+          <div class="thumb-icon">🍽️</div>
+          <div class="card-badge">Prototype A</div>
+          <div class="card-pill">Forbruger</div>
+        </div>
+        <div class="card-body">
+          <div class="card-num">01 — Quiz</div>
+          <div class="card-title">Svigerfar-testen</div>
+          <div class="card-desc">Er du klar til middagsbordet? En selvironisk quiz om energi — de fem spørgsmål du altid nikker til, men aldrig kan svare på.</div>
+          <div class="card-tags">
+            <span class="tag">Energividen</span>
+            <span class="tag">Selvironisk</span>
+            <span class="tag">60 sekunder</span>
+          </div>
+          <div class="card-cta">
+            <span class="cta-text">Start testen</span>
+            <div class="cta-arrow">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="#1B2E4B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- KORT B -->
+      <a href="tal-med-din-elregning.html" class="card">
+        <div class="card-thumb teal">
+          <div class="thumb-icon">💬</div>
+          <div class="card-badge">Prototype B</div>
+          <div class="card-pill">Forbruger</div>
+        </div>
+        <div class="card-body">
+          <div class="card-num">02 — Chat</div>
+          <div class="card-title">Tal med din elregning</div>
+          <div class="card-desc">Upload din regning og stil de spørgsmål du aldrig har turdet google. Bygget på en rigtig Andel-regning fra februar 2026.</div>
+          <div class="card-tags">
+            <span class="tag">Regningsoversætter</span>
+            <span class="tag">Chat-format</span>
+            <span class="tag">PDF-upload</span>
+          </div>
+          <div class="card-cta">
+            <span class="cta-text">Åbn chat</span>
+            <div class="cta-arrow">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="#1B2E4B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- KORT C -->
+      <a href="raadgiver-dashboard.html" class="card">
+        <div class="card-thumb slate">
+          <div class="thumb-icon">🎛️</div>
+          <div class="card-badge">Prototype C</div>
+          <div class="card-pill">Intern</div>
+        </div>
+        <div class="card-body">
+          <div class="card-num">03 — Dashboard</div>
+          <div class="card-title">Rådgiver-dashboardet</div>
+          <div class="card-desc">Et internt værktøj til kundeservicerådgivere. Oversætter en kundes regning til klare forklaringer, næste handling og app-vejledning.</div>
+          <div class="card-tags">
+            <span class="tag">Kundeservice</span>
+            <span class="tag">Internt værktøj</span>
+            <span class="tag">Rådgivning</span>
+          </div>
+          <div class="card-cta">
+            <span class="cta-text">Åbn dashboard</span>
+            <div class="cta-arrow">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="#1B2E4B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ENERGISKAM SECTION -->
+  <div style="background:#F8F9FB; border-top:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0; padding:56px 24px;">
+    <div style="max-width:720px; margin:0 auto;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <div style="width:28px; height:28px; background:#E8EEF7; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">📖</div>
+        <div style="font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8;">Fra den satiriske opslagsbog · Indsigten bag projektet</div>
+      </div>
+      <div style="background:white; border-radius:16px; border:1px solid #E2E8F0; overflow:hidden;">
+        <div style="background:#1B2E4B; padding:16px 24px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:18px; font-weight:800; color:white; letter-spacing:-0.5px;">Energiskam</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.4);">psykosocialt fænomen · Danmark · est. 2020</div>
+        </div>
+        <div style="padding:24px;">
+          <p style="font-size:15px; color:#1A202C; line-height:1.75; margin-bottom:16px;"><strong style="color:#1B2E4B;">Energiskam</strong> <span style="color:#64748B; font-size:13px;">(dansk: <em>den stille, lavintense skamfølelse der opstår når man konfronteres med sin egen uvidenhed om energi, typisk ved middagsborde, ved åbning af elregninger eller i nærhed af personer med solceller</em>)</span> er et udbredt psykosocialt fænomen i den danske befolkning, første gang dokumenteret i perioden efter elbilens gennembrud og varmepumpens sociale opstigning.</p>
+          <p style="font-size:15px; color:#1A202C; line-height:1.75; margin-bottom:20px;">Fænomenet beskrives som en hybrid mellem <em>ikke at vide hvad kWh betyder</em> og <em>ikke at turde spørge hvad kWh betyder</em>.</p>
+          <div style="border-top:1px solid #E2E8F0; padding-top:20px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#94A3B8; margin-bottom:12px;">Symptomer og kendetegn</div>
+            <p style="font-size:15px; color:#1A202C; line-height:1.75;">Den energiskamte person nikker genkendende i samtaler om spotpriser uden at vide hvad en spotpris er. De åbner elregningen, ser et tal, lukker elregningen. I akutte tilfælde udvikles det der i fagkredse kaldes <strong style="color:#1B2E4B;">svigerfar-respons</strong>: en automatiseret social overlevelsesmekanisme hvor personen siger <em>"ja, vi overvejer faktisk også solceller"</em> uden nogen intention om at gøre det.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="context-section">
+    <div class="context-inner">
+      <div class="context-block">
+        <h3>Indsigten bag</h3>
+        <p>Folk undgår ikke energioverblik fordi de er dovne. De undgår det fordi det minder dem om, at de ikke har styr på noget de føler de burde have styr på.</p>
+        <div class="insight-box">
+          <p>"Kender du det, at du skynder dig forbi elregningen — ikke fordi du er ligeglad, men fordi den får dig til at føle dig lidt dum?"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <p style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.7); margin-bottom:3px">Lavet af Bastian Kjar 2026</p>
+      <p style="font-size:12px; color:rgba(255,255,255,0.4)">bastiankjar@gmail.com · 26 23 79 45</p>
+    </div>
+    <a href="https://andelenergi.dk" target="_blank">andelenergi.dk →</a>
+  </footer>
+
+</body>
+</html>
